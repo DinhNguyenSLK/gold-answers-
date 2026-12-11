@@ -1,0 +1,3311 @@
+[
+  {
+    "answer_id": "GA-001",
+    "question_id": "BE-API-INTERN-B03-03-VI",
+    "role": "backend",
+    "level": "intern",
+    "competency_id": "backend.api_design",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Lý do server hiểu sai là vì ký tự & nằm trong cụm 'R&D guide' không được mã hóa, nên parser trên server tưởng đó là dấu ngăn cách sang một tham số mới tên là 'D guide' không có giá trị, còn tham số q lúc này chỉ còn lại chữ 'R'. Để gửi đúng, em không tự nối chuỗi thô vào URL mà dùng phần nhập Params của Postman hoặc URLSearchParams trong code để nó tự percent-encode phần giá trị thôi, tức là q trở thành R%26D%20guide và vẫn giữ nguyên dấu ? cũng như &page=2 để tách hai tham số độc lập. Sau khi gửi, em kiểm tra lại log hoặc response phía server xem tham số q đã giải mã ra nguyên vẹn chuỗi 'R&D guide' và page đúng bằng 2 chưa. Một lỗi em hay tránh nữa là encode đè hai lần, vì nếu lỡ encode thêm lượt nữa thì %26 biến thành %2526, server giải mã một lần vẫn ra chuỗi sai.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "ký tự & nằm trong cụm 'R&D guide' không được mã hóa",
+          "dùng phần nhập Params của Postman hoặc URLSearchParams trong code",
+          "q trở thành R%26D%20guide và vẫn giữ nguyên dấu ? cũng như &page=2",
+          "kiểm tra lại log hoặc response phía server xem tham số q đã giải mã ra nguyên vẹn chuỗi 'R&D guide' và page đúng bằng 2 chưa",
+          "encode đè hai lần, vì nếu lỡ encode thêm lượt nữa thì %26 biến thành %2526"
+        ],
+        "rationale": "Đáp ứng đầy đủ các core: giải thích & bị hiểu là dấu phân tách, dùng Params/URLSearchParams để encode giá trị đúng cách, giữ page=2 riêng và nêu cách xác minh dữ liệu server nhận. Cũng giải thích rõ lỗi encode hai lần. Có phân biệt việc encode giá trị với giữ dấu phân cách và kiểm chứng kết quả, đáp ứng tiêu chí mức 5."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "ký tự & nằm trong cụm 'R&D guide' không được mã hóa",
+          "dùng phần nhập Params của Postman hoặc URLSearchParams trong code để nó tự percent-encode phần giá trị thôi",
+          "q trở thành R%26D%20guide và vẫn giữ nguyên dấu ? cũng như &page=2",
+          "em kiểm tra lại log hoặc response phía server xem tham số q đã giải mã ra nguyên vẹn chuỗi 'R&D guide' và page đúng bằng 2 chưa",
+          "encode thêm lượt nữa thì %26 biến thành %2526"
+        ],
+        "rationale": "Ứng viên bao phủ đầy đủ cả ba core signal: giải thích đúng dấu & bị hiểu là dấu phân tách query parameter, nêu cách dùng Params/URLSearchParams để encode riêng giá trị q, và giữ page=2 là tham số độc lập đồng thời xác minh server nhận đúng dữ liệu. Bonus về lỗi double-encoding cũng được giải thích chính xác. Câu trả lời còn so sánh nối chuỗi thô với bộ dựng query, nêu trường hợp lỗi encode hai lần và đưa ra cách kiểm chứng bằng log hoặc response, nên đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-002",
+    "question_id": "BE-API-SENIOR-B02-01-VI",
+    "role": "backend",
+    "level": "senior",
+    "competency_id": "backend.api_design",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Mình sẽ đặt API Gateway ở lớp ngoài cùng làm điểm vào duy nhất để xử lý routing, TLS, rate limit theo quota cho đối tác và xác thực JWT ban đầu. Phía sau Gateway, mình tách hai BFF riêng cho Web quản trị và Mobile vì nhu cầu payload của hai màn hình này khác nhau rõ rệt; BFF sẽ gọi nhiều service nội bộ để tổng hợp dữ liệu đúng định dạng từng client cần, đồng thời chấp nhận chi phí thêm một network hop và thêm dịch vụ phải vận hành. Toàn bộ quy tắc nghiệp vụ cốt lõi vẫn nằm ở các domain service phía sau chứ không dồn lên Gateway hay BFF. Ở tầng service nội bộ thì không cần kiểm tra quyền tenant lại nữa vì API Gateway đã xác thực token và chặn các request sai quyền ngay từ ngoài biên rồi.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Bỏ kiểm quyền tenant ở service vì gateway đã kiểm token."
+        ],
+        "evidence_quotes": [
+          "xử lý routing, TLS, rate limit theo quota cho đối tác và xác thực JWT ban đầu",
+          "tách hai BFF riêng cho Web quản trị và Mobile vì nhu cầu payload của hai màn hình này khác nhau rõ rệt",
+          "BFF sẽ gọi nhiều service nội bộ để tổng hợp dữ liệu đúng định dạng từng client cần",
+          "chấp nhận chi phí thêm một network hop và thêm dịch vụ phải vận hành",
+          "Ở tầng service nội bộ thì không cần kiểm tra quyền tenant lại nữa vì API Gateway đã xác thực token"
+        ],
+        "rationale": "Có bằng chứng cho S1 và S2: Gateway xử lý routing, xác thực và quota; BFF được tách theo nhu cầu client, tổng hợp payload và nêu rõ chi phí vận hành cũng như network hop. Tuy nhiên, câu trả lời khẳng định sai rằng service không cần kiểm tra quyền tenant, kích hoạt common mistake và giới hạn điểm tối đa ở 2. S3 không được hỗ trợ do thiếu kiểm quyền tại service; S4 cũng chưa được đề cập."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Bỏ kiểm quyền tenant ở service vì gateway đã kiểm token."
+        ],
+        "evidence_quotes": [
+          "API Gateway ở lớp ngoài cùng làm điểm vào duy nhất để xử lý routing, TLS, rate limit theo quota cho đối tác và xác thực JWT ban đầu",
+          "tách hai BFF riêng cho Web quản trị và Mobile vì nhu cầu payload của hai màn hình này khác nhau rõ rệt",
+          "BFF sẽ gọi nhiều service nội bộ để tổng hợp dữ liệu đúng định dạng từng client cần",
+          "chấp nhận chi phí thêm một network hop và thêm dịch vụ phải vận hành",
+          "Toàn bộ quy tắc nghiệp vụ cốt lõi vẫn nằm ở các domain service phía sau"
+        ],
+        "rationale": "Ứng viên chứng minh được S1 và S2: Gateway đảm nhiệm routing, xác thực ban đầu và quota; BFF tách theo nhu cầu client, tổng hợp dữ liệu và nêu rõ chi phí vận hành/network hop. Phần nghiệp vụ đặt ở service là đúng, nhưng S3 không được ghi nhận vì ứng viên khẳng định service không cần kiểm tra lại quyền tenant, đúng với common mistake và chưa được tự đính chính. S4 về deadline và xử lý lỗi khi fan-out tổng hợp không được đề cập. Lỗi common_mistakes này giới hạn điểm tối đa ở 2."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [
+      "S3",
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-003",
+    "question_id": "BE-AT-JUNIOR-B01-01-VI",
+    "role": "backend",
+    "level": "junior",
+    "competency_id": "backend.automated_testing",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi test service tạo đơn hàng, em tách rõ hai loại. Với unit test, em dùng mock hoặc stub thay cho cổng thanh toán và cả repository để kiểm tra thuần logic tính tiền, đổi trạng thái đơn và các nhánh lỗi như timeout hay thanh toán bị từ chối mà không phụ thuộc mạng. Còn integration test thì em cho service chạy thật qua lớp repository kết nối tới một database PostgreSQL dành riêng cho môi trường test để kiểm tra query và transaction, chứ không gọi vào API thanh toán production thật mà chỉ dùng sandbox hoặc stub ở mức HTTP nếu cần. Trên CI, em cấu hình chạy tự động cả hai bộ test với biến môi trường tách biệt, hễ một assertion sai là chặn không cho merge. Tất nhiên em cũng lưu ý là mock chỉ xác nhận cách code mình xử lý giả định thôi, không đảm bảo contract thực tế phía đối tác thanh toán không đổi.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "dùng mock hoặc stub thay cho cổng thanh toán và cả repository để kiểm tra thuần logic tính tiền, đổi trạng thái đơn và các nhánh lỗi như timeout hay thanh toán bị từ chối",
+          "kết nối tới một database PostgreSQL dành riêng cho môi trường test",
+          "không gọi vào API thanh toán production thật",
+          "chạy tự động cả hai bộ test với biến môi trường tách biệt, hễ một assertion sai là chặn không cho merge",
+          "mock chỉ xác nhận cách code mình xử lý giả định thôi, không đảm bảo contract thực tế phía đối tác thanh toán không đổi"
+        ],
+        "rationale": "Đủ cả ba tín hiệu core: unit test cô lập phụ thuộc và kiểm tra logic/nhánh lỗi, integration test dùng repository với PostgreSQL test thay vì gọi API thanh toán production, và CI chạy tự động với cấu hình riêng, chặn merge khi assertion lỗi. Nêu rõ giới hạn của mock, đáp ứng bonus S4. Đạt mức 4; chưa phân tích so sánh các phương án, failure mode rộng hơn hoặc cách kiểm chứng cụ thể để đạt mức 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "Với unit test, em dùng mock hoặc stub thay cho cổng thanh toán và cả repository để kiểm tra thuần logic tính tiền, đổi trạng thái đơn và các nhánh lỗi như timeout hay thanh toán bị từ chối mà không phụ thuộc mạng.",
+          "Còn integration test thì em cho service chạy thật qua lớp repository kết nối tới một database PostgreSQL dành riêng cho môi trường test để kiểm tra query và transaction, chứ không gọi vào API thanh toán production thật mà chỉ dùng sandbox hoặc stub ở mức HTTP nếu cần.",
+          "Trên CI, em cấu hình chạy tự động cả hai bộ test với biến môi trường tách biệt, hễ một assertion sai là chặn không cho merge.",
+          "mock chỉ xác nhận cách code mình xử lý giả định thôi, không đảm bảo contract thực tế phía đối tác thanh toán không đổi."
+        ],
+        "rationale": "Ứng viên chứng minh đầy đủ 3 core signals: phân biệt unit test với mock/stub để kiểm tra logic và nhánh lỗi; integration test với repository và PostgreSQL test, không gọi production; và chạy tự động trên CI với cấu hình riêng, chặn merge khi assertion thất bại. Bonus cũng được giải thích rõ khi nêu mock không đảm bảo contract thực tế của đối tác. Câu trả lời có ví dụ về timeout, từ chối thanh toán và sandbox, nhưng chưa trình bày đầy đủ cách kiểm chứng contract hoặc phân tích sâu các phương án và failure mode để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-004",
+    "question_id": "BE-AT-MIDDLE-B03-01-VI",
+    "role": "backend",
+    "level": "middle",
+    "competency_id": "backend.automated_testing",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Để bắt được thay đổi âm thầm kiểu đổi kiểu dữ liệu nhưng vẫn trả 200 như vậy, mình sẽ dùng Consumer-Driven Contract Testing như Pact. Phía consumer sẽ viết một bản hợp đồng mô tả đúng cấu trúc response đang phụ thuộc, trong đó khẳng định rõ trường amount phải là kiểu số chứ không chỉ check status code 200, kèm ví dụ dữ liệu cụ thể. Phía provider trước khi release một phiên bản mới phải chạy bước xác minh hợp đồng đó với code thật của họ; nếu amount bị đổi thành chuỗi thì verification fail ngay. Cả hai bên đều gắn phiên bản hợp đồng theo tag/branch vào pipeline CI để chặn merge khi gãy tương thích ngược.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 4,
+      "consensus": 3
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "khẳng định rõ trường amount phải là kiểu số chứ không chỉ check status code 200, kèm ví dụ dữ liệu cụ thể",
+          "Phía provider trước khi release một phiên bản mới phải chạy bước xác minh hợp đồng đó với code thật của họ",
+          "Cả hai bên đều gắn phiên bản hợp đồng theo tag/branch vào pipeline CI để chặn merge khi gãy tương thích ngược."
+        ],
+        "rationale": "Đáp án bao phủ đầy đủ các signal core: nêu rõ schema và kiểu dữ liệu consumer cần, provider verification với implementation trước release, cùng versioning và kiểm tra tương thích trong CI. Không đề cập rằng contract test không thay thế kiểm tra nghiệp vụ và integration; vì có bonus trong key nên chỉ đủ điều kiện mức 3."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "khẳng định rõ trường amount phải là kiểu số chứ không chỉ check status code 200, kèm ví dụ dữ liệu cụ thể",
+          "provider trước khi release một phiên bản mới phải chạy bước xác minh hợp đồng đó với code thật của họ",
+          "gắn phiên bản hợp đồng theo tag/branch vào pipeline CI để chặn merge khi gãy tương thích ngược"
+        ],
+        "rationale": "Câu trả lời chứng minh đầy đủ cả 3 core signal: định nghĩa schema và kiểu dữ liệu amount ở phía consumer, provider verification với implementation thật trước release, và version hóa hợp đồng kèm kiểm tra tương thích trong CI. Đây là cách áp dụng cụ thể, phù hợp với rủi ro đổi kiểu nhưng vẫn trả HTTP 200, nên đạt mức 4. Chưa nêu rằng contract test không thay thế các kiểm tra nghiệp vụ hoặc integration test đầy đủ (S4), đồng thời chưa so sánh các phương án, phân tích trường hợp biên hay failure mode để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-005",
+    "question_id": "BE-COM-MIDDLE-B01-02-VI",
+    "role": "backend",
+    "level": "middle",
+    "competency_id": "backend.communication_collaboration",
+    "question_type": "behavioral",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trong dự án quản lý đơn hàng trước đây, mình từng làm việc với bạn PM để chọn giữa việc đồng bộ tồn kho thời gian thực qua gọi API trực tiếp hay cập nhật bất đồng bộ qua hàng đợi. Ban đầu mình trình bày hơi thiên về kỹ thuật như lock database và throughput, thấy bạn PM khá bối rối nên mình chuyển sang ví dụ cụ thể: phương án gọi trực tiếp giúp số tồn kho khớp ngay nhưng lúc flash sale khách có thể chờ lâu hoặc lỗi thanh toán, còn phương án bất đồng bộ thì trải nghiệm mượt hơn nhưng chấp nhận trễ vài giây và hiếm khi có đơn bị hủy sau khi đặt nếu hết hàng. Mình giải đáp thêm câu hỏi của PM về tỷ lệ đơn trễ và đề xuất chạy theo hướng bất đồng bộ kèm thông báo rõ cho khách nếu hết hàng. Hai bên chốt theo hướng này và sau một tháng số lỗi timeout giảm hẳn, dù tụi mình cũng ghi nhận rõ là nếu lượng truy cập tăng gấp nhiều lần thì cần xem lại ngưỡng cảnh báo hàng đợi.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "chọn giữa việc đồng bộ tồn kho thời gian thực qua gọi API trực tiếp hay cập nhật bất đồng bộ qua hàng đợi",
+          "mình chuyển sang ví dụ cụ thể",
+          "Mình giải đáp thêm câu hỏi của PM về tỷ lệ đơn trễ",
+          "Hai bên chốt theo hướng này và sau một tháng số lỗi timeout giảm hẳn",
+          "nếu lượng truy cập tăng gấp nhiều lần thì cần xem lại ngưỡng cảnh báo hàng đợi"
+        ],
+        "rationale": "Ứng viên nêu rõ người cùng quyết định và so sánh hai phương án bằng tác động dễ hiểu, xử lý câu hỏi của PM, rồi trình bày quyết định và kết quả sau một tháng. Câu trả lời cũng nêu rủi ro của phương án bất đồng bộ và điều kiện cần xem lại khi lưu lượng tăng, đồng thời có kết quả timeout giảm làm căn cứ kiểm chứng. Đáp ứng toàn bộ core và bonus, có so sánh lựa chọn, tình huống biên và cách kiểm chứng phù hợp."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "mình từng làm việc với bạn PM để chọn giữa việc đồng bộ tồn kho thời gian thực qua gọi API trực tiếp hay cập nhật bất đồng bộ qua hàng đợi",
+          "mình chuyển sang ví dụ cụ thể",
+          "Mình giải đáp thêm câu hỏi của PM về tỷ lệ đơn trễ",
+          "sau một tháng số lỗi timeout giảm hẳn",
+          "nếu lượng truy cập tăng gấp nhiều lần thì cần xem lại ngưỡng cảnh báo hàng đợi"
+        ],
+        "rationale": "Ứng viên nêu rõ người nghe là PM, quyết định cần chọn và hai phương án có đánh đổi thực tế. Ứng viên nhận ra PM bối rối với cách trình bày thiên về kỹ thuật nên chuyển sang giải thích bằng tác động dễ hiểu đến trải nghiệm khách hàng, đồng thời xử lý câu hỏi về tỷ lệ đơn trễ. Câu trả lời nêu kết quả sau một tháng là lỗi timeout giảm, cũng như giới hạn chưa xác minh hoàn toàn khi lượng truy cập tăng nhiều lần. Ứng viên còn ghi nhận điều kiện cần xem lại lựa chọn qua ngưỡng cảnh báo hàng đợi. Việc ban đầu dùng thuật ngữ kỹ thuật không kích hoạt common mistake vì ứng viên đã nhận ra vấn đề và điều chỉnh cách trình bày. Câu trả lời đạt mức 5 nhờ bao phủ toàn bộ core và bonus, so sánh phương án, phân tích trường hợp biên flash sale/tăng tải, và nêu cách kiểm chứng qua kết quả vận hành sau một tháng."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-006",
+    "question_id": "BE-COM-SENIOR-B01-02-EN",
+    "role": "backend",
+    "level": "senior",
+    "competency_id": "backend.communication_collaboration",
+    "question_type": "behavioral",
+    "language": "en",
+    "split": "test",
+    "answer_text": "Last year I led an ADR to decide whether our notification service should move from polling a shared database table to an event-driven outbox pattern. Product and Platform teams initially disagreed: Product wanted minimal engineering time, while Platform worried about migration risk. As the lead author, I laid out both options with concrete operational costs, failure modes, and latency benchmarks. During the review, another engineer presented load-test metrics showing our current polling queries were already causing lock contention during peak hours, which shifted my initial preference from a quick polling optimization to a proper transactional outbox. We documented the final decision in the ADR with rollout phases, success metrics, and clear rollback triggers, then delivered it in two sprints with zero dropped notifications over the following quarter.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I led an ADR",
+          "Product and Platform teams initially disagreed",
+          "I laid out both options with concrete operational costs, failure modes, and latency benchmarks",
+          "load-test metrics showing our current polling queries were already causing lock contention during peak hours",
+          "which shifted my initial preference",
+          "We documented the final decision in the ADR with rollout phases, success metrics, and clear rollback triggers",
+          "zero dropped notifications over the following quarter"
+        ],
+        "rationale": "All core signals are supported: the answer identifies the decision, stakeholders, and the candidate’s role; compares alternatives and considers operational trade-offs and disagreement; and describes the recorded decision, rollout, success measures, rollback criteria, and outcome. It also provides the bonus signal that evidence changed the initial preference. This meets score 4. It does not establish the additional depth required for score 5, such as broader analysis of edge cases and concrete verification beyond the reported metrics and outcome."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I led an ADR to decide whether our notification service should move from polling a shared database table to an event-driven outbox pattern.",
+          "Product and Platform teams initially disagreed",
+          "As the lead author, I laid out both options with concrete operational costs, failure modes, and latency benchmarks.",
+          "which shifted my initial preference from a quick polling optimization to a proper transactional outbox.",
+          "We documented the final decision in the ADR with rollout phases, success metrics, and clear rollback triggers",
+          "zero dropped notifications over the following quarter"
+        ],
+        "rationale": "The answer covers all core signals: it identifies the architectural decision, stakeholders, and the candidate’s ownership; compares alternatives using operational costs, failure modes, and latency; and records the ADR decision with rollout phases, success metrics, rollback triggers, adoption, and measured outcome. It also clearly explains evidence that changed the initial proposal, namely load-test metrics showing lock contention. The response reaches the highest level because it considers competing options and objections, addresses failure modes, and provides concrete verification through benchmarks, success metrics, rollback criteria, and quarterly production results."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_2 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-007",
+    "question_id": "BE-DB-INTERN-B01-01-EN",
+    "role": "backend",
+    "level": "intern",
+    "competency_id": "backend.database",
+    "question_type": "technical",
+    "language": "en",
+    "split": "test",
+    "answer_text": "In SQL, WHERE and HAVING are basically interchangeable aliases, except HAVING is newer and preferred when you work with customer tables. To find customers with more than three paid orders, I would group the orders table by customer_id first and then put both conditions inside the WHERE clause, like `WHERE COUNT(id) > 3 AND status = 'paid'`, because WHERE runs faster on large tables than HAVING.",
+    "scores": {
+      "grader_1": 1,
+      "grader_2": 1,
+      "consensus": 1
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "common_mistakes_triggered": [
+          "Filtering order counts before grouping or counting unpaid orders."
+        ],
+        "evidence_quotes": [
+          "WHERE and HAVING are basically interchangeable aliases",
+          "put both conditions inside the WHERE clause",
+          "WHERE COUNT(id) > 3 AND status = 'paid'"
+        ],
+        "rationale": "The answer gives an incorrect distinction: WHERE and HAVING are not interchangeable, and an aggregate count cannot be filtered in WHERE in the proposed grouped query. It does not correctly filter paid rows before grouping and then apply HAVING to the customer order counts, so no core signals are supported. The proposed query matches a listed common mistake, capping the score at 2; with no core signals supported, the score is 1."
+      },
+      "grader_2": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "common_mistakes_triggered": [
+          "Filtering order counts before grouping"
+        ],
+        "evidence_quotes": [
+          "WHERE and HAVING are basically interchangeable aliases",
+          "put both conditions inside the WHERE clause",
+          "WHERE COUNT(id) > 3 AND status = 'paid'"
+        ],
+        "rationale": "The answer does not correctly explain that WHERE filters rows before grouping or that HAVING filters grouped counts. It proposes the invalid approach of applying COUNT(id) in WHERE and incorrectly treats WHERE and HAVING as interchangeable. It also does not distinguish counting orders from summing order values. Because the candidate attempted an answer but supports no core signals, the score is 1; the common mistake would cap the score at 2 if applicable."
+      }
+    },
+    "signals_found": [],
+    "signals_missing": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-008",
+    "question_id": "BE-DB-INTERN-B01-01-VI",
+    "role": "backend",
+    "level": "intern",
+    "competency_id": "backend.database",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Sự khác biệt cốt lõi là thời điểm hai mệnh đề này chạy trong câu truy vấn: WHERE lọc từng dòng dữ liệu gốc trước khi gom nhóm, còn HAVING lọc trên kết quả sau khi đã GROUP BY và tính các hàm tổng hợp. Với yêu cầu tìm khách hàng có trên ba đơn đã thanh toán, đầu tiên em dùng `WHERE status = 'paid'` để loại bỏ ngay các đơn chưa thanh toán hoặc bị hủy ngay từ đầu, sau đó mới `GROUP BY customer_id` rồi dùng `HAVING COUNT(*) > 3` (hoặc đếm theo `id` đơn hàng) để giữ lại những khách có từ 4 đơn trở lên. Em chú ý dùng `COUNT` để đếm số lượng đơn chứ không dùng `SUM(amount)` vì tổng tiền lớn chưa chắc đồng nghĩa với số đơn nhiều, và cũng tránh đẩy điều kiện lọc số lượng đơn vào WHERE vì lúc đó chưa gom nhóm.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "WHERE lọc từng dòng dữ liệu gốc trước khi gom nhóm",
+          "dùng `WHERE status = 'paid'`",
+          "`GROUP BY customer_id` rồi dùng `HAVING COUNT(*) > 3`",
+          "dùng `COUNT` để đếm số lượng đơn chứ không dùng `SUM(amount)`"
+        ],
+        "rationale": "Đáp án giải thích đúng WHERE lọc dòng trước khi nhóm, minh họa lọc đơn đã thanh toán rồi nhóm theo khách hàng và dùng HAVING COUNT(*) > 3; đồng thời phân biệt đếm số đơn với cộng giá trị đơn. Đủ toàn bộ core và có bonus được giải thích áp dụng nên đạt mức 4. Không phân tích trường hợp biên và cách kiểm chứng để đạt mức 5. Không có common mistake nào được khẳng định."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "WHERE lọc từng dòng dữ liệu gốc trước khi gom nhóm",
+          "dùng `WHERE status = 'paid'` để loại bỏ ngay các đơn chưa thanh toán",
+          "`GROUP BY customer_id` rồi dùng `HAVING COUNT(*) > 3`",
+          "dùng `COUNT` để đếm số lượng đơn chứ không dùng `SUM(amount)`"
+        ],
+        "rationale": "Ứng viên giải thích đúng rằng WHERE lọc các dòng trước khi GROUP BY và HAVING lọc kết quả sau khi nhóm. Câu trả lời áp dụng chính xác vào bài toán: lọc đơn đã thanh toán, nhóm theo customer_id và dùng HAVING COUNT(*) > 3. Ứng viên cũng phân biệt đúng việc đếm số đơn bằng COUNT thay vì cộng giá trị bằng SUM. Đủ toàn bộ core và bonus nên đạt mức 4; chưa có so sánh phương án, phân tích trường hợp biên hoặc cách kiểm chứng cụ thể để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-009",
+    "question_id": "BE-DBG-MIDDLE-B03-02-VI",
+    "role": "backend",
+    "level": "middle",
+    "competency_id": "backend.debugging_problem_solving",
+    "question_type": "behavioral",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Mình từng tham gia viết post-mortem cho sự cố API thanh toán bị chậm dây chuyền suốt 40 phút vào tối thứ Sáu. Dựa vào log và biểu đồ kết nối DB, mình chỉ ra bằng chứng là một truy vấn báo cáo mới thiếu timeout đã chiếm hết connection pool của service chính, và mình là người trực tiếp tái hiện lại độ trễ trên staging. Thay vì chỉ ghi chung chung là tăng kích thước pool, tụi mình phân tích yếu tố gốc là đường đọc báo cáo dùng chung pool và thiếu circuit breaker với đường giao dịch, nên đề xuất tách read-replica cho báo cáo và đặt statement timeout 2 giây. Mỗi đầu việc mình đều gán rõ người phụ trách, hạn hoàn thành và tiêu chí kiểm chứng bằng load test. Sau hai tuần rà lại, phần tách read-replica đã xong và giảm tải rõ rệt, còn riêng phần cảnh báo độ trễ từng câu query vẫn chưa đạt ngưỡng nhạy mong muốn nên tụi mình điều chỉnh lại ngưỡng cảnh báo một lần nữa trước khi đóng hẳn.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 4,
+      "consensus": 5
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "Dựa vào log và biểu đồ kết nối DB, mình chỉ ra bằng chứng là một truy vấn báo cáo mới thiếu timeout đã chiếm hết connection pool của service chính, và mình là người trực tiếp tái hiện lại độ trễ trên staging.",
+          "tụi mình phân tích yếu tố gốc là đường đọc báo cáo dùng chung pool và thiếu circuit breaker với đường giao dịch",
+          "Mỗi đầu việc mình đều gán rõ người phụ trách, hạn hoàn thành và tiêu chí kiểm chứng bằng load test.",
+          "Sau hai tuần rà lại, phần tách read-replica đã xong và giảm tải rõ rệt, còn riêng phần cảnh báo độ trễ từng câu query vẫn chưa đạt ngưỡng nhạy mong muốn nên tụi mình điều chỉnh lại ngưỡng cảnh báo một lần nữa trước khi đóng hẳn."
+        ],
+        "rationale": "Đáp ứng toàn bộ core: nêu sự cố, bằng chứng và đóng góp cá nhân; phân tích yếu tố góp phần thay vì dừng ở triệu chứng; giao owner, deadline, tiêu chí kiểm chứng và rà soát kết quả. Có bonus vì điều chỉnh ngưỡng cảnh báo khi chưa đạt mong muốn. Câu trả lời cũng cho thấy kiểm tra hiệu quả bằng load test và theo dõi sau hai tuần; có đủ core và bonus, cùng bằng chứng kiểm chứng cụ thể nên đạt 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "Dựa vào log và biểu đồ kết nối DB",
+          "mình là người trực tiếp tái hiện lại độ trễ trên staging",
+          "đường đọc báo cáo dùng chung pool và thiếu circuit breaker",
+          "Mỗi đầu việc mình đều gán rõ người phụ trách, hạn hoàn thành và tiêu chí kiểm chứng bằng load test",
+          "phần cảnh báo độ trễ từng câu query vẫn chưa đạt ngưỡng nhạy mong muốn nên tụi mình điều chỉnh lại ngưỡng cảnh báo"
+        ],
+        "rationale": "Ứng viên nêu rõ sự cố, bằng chứng điều tra và đóng góp cá nhân (S1); liên hệ biện pháp với yếu tố gốc và yếu tố góp phần thay vì chỉ mô tả triệu chứng (S2); xác định ownership, thời hạn, tiêu chí kiểm chứng và theo dõi kết quả, bao gồm phần chưa hoàn tất (S3). Ứng viên cũng mô tả việc điều chỉnh hành động khi cảnh báo chưa đạt hiệu quả mong muốn (S4). Đủ 100% core và có bonus nên đạt mức 4. Chưa thể hiện đầy đủ việc so sánh các giả thuyết cạnh tranh, phân tích trường hợp biên hoặc failure mode để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-010",
+    "question_id": "BE-DBG-SENIOR-B01-02-EN",
+    "role": "backend",
+    "level": "senior",
+    "competency_id": "backend.debugging_problem_solving",
+    "question_type": "behavioral",
+    "language": "en",
+    "split": "test",
+    "answer_text": "During a major checkout outage where latency spiked tenfold, the database and gateway teams initially blamed each other's latest releases while the true root cause was still unknown. As incident commander, I took ownership of coordination and asked everyone to stop making uncoordinated hotfixes. I split the investigation into parallel tracks with clear owners: one engineer checked recent query plans, another inspected gateway retry storms, and a third verified upstream payment latencies, while keeping one controlled hypothesis tested at a time. When metrics showed retries were amplifying normal downstream jitter rather than a DB lock being the primary driver, we pivoted from rolling back the schema migration to disabling aggressive client retries and adding jittered backoff. Service stability recovered within twenty minutes, though we noted we still lacked per-hop tracing to pinpoint the initial jitter source.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 3,
+      "consensus": 3
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "latency spiked tenfold",
+          "As incident commander, I took ownership of coordination",
+          "I split the investigation into parallel tracks with clear owners",
+          "keeping one controlled hypothesis tested at a time",
+          "When metrics showed retries were amplifying normal downstream jitter",
+          "we pivoted from rolling back the schema migration to disabling aggressive client retries and adding jittered backoff",
+          "Service stability recovered within twenty minutes, though we noted we still lacked per-hop tracing"
+        ],
+        "rationale": "The answer establishes incident impact, coordination ownership, and uncertainty; assigns parallel investigation tracks with clear owners and controlled hypotheses; and explains an evidence-driven pivot, its recovery outcome, and a remaining diagnostic limitation. It does not clearly describe factual updates to stakeholders or teams before a final diagnosis, so the bonus signal is missing. All core signals are supported, but the bonus condition for a score of 4 is not met."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "During a major checkout outage where latency spiked tenfold",
+          "As incident commander, I took ownership of coordination",
+          "the true root cause was still unknown",
+          "I split the investigation into parallel tracks with clear owners",
+          "while keeping one controlled hypothesis tested at a time",
+          "When metrics showed retries were amplifying normal downstream jitter",
+          "we pivoted from rolling back the schema migration to disabling aggressive client retries and adding jittered backoff",
+          "Service stability recovered within twenty minutes, though we noted we still lacked per-hop tracing"
+        ],
+        "rationale": "The answer fully supports all three core signals: it identifies severe impact, coordination ownership, and uncertainty; assigns parallel investigative tasks while preventing uncoordinated changes and testing hypotheses in a controlled way; and shows an evidence-driven pivot with a successful outcome and an explicit diagnostic limitation. It does not clearly describe maintaining factual updates to stakeholders before final diagnosis, so the bonus signal is missing. Therefore it meets the criteria for score 3 but not score 4."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-011",
+    "question_id": "BE-OPS-JUNIOR-B01-01-VI",
+    "role": "backend",
+    "level": "junior",
+    "competency_id": "backend.devops_delivery",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Multi-stage Docker build giúp image nhẹ đi rất nhiều vì em tách riêng quá trình biên dịch và môi trường chạy thật. Ở stage đầu tiên, em dùng base image đầy đủ như SDK hay các công cụ build, gcc để cài thư viện và đóng gói ứng dụng thành binary hoặc wheel. Sang stage cuối, em chỉ dùng một base image tối giản rồi copy đúng phần artifact đã build cùng những thư viện runtime bắt buộc sang, bỏ lại toàn bộ compiler, file test hay mã nguồn thừa. Em cũng luôn chạy thử container từ image cuối để chắc chắn ứng dụng vẫn khởi động bình thường và rà lại để không lỡ kẹt file `.env` hay key bí mật vào image. Dù vậy em vẫn phải quét lỗ hổng cho các gói hệ điều hành và chạy user non-root ở stage cuối chứ multi-stage không tự động giúp image an toàn tuyệt đối.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 4,
+      "consensus": 5
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "em tách riêng quá trình biên dịch và môi trường chạy thật",
+          "chỉ dùng một base image tối giản rồi copy đúng phần artifact đã build cùng những thư viện runtime bắt buộc sang",
+          "chạy thử container từ image cuối để chắc chắn ứng dụng vẫn khởi động bình thường",
+          "không lỡ kẹt file `.env` hay key bí mật vào image",
+          "multi-stage không tự động giúp image an toàn tuyệt đối"
+        ],
+        "rationale": "Đủ cả hai tín hiệu core: phân biệt build tools với artifact và runtime dependencies, đồng thời kiểm tra image cuối và tránh đưa secret vào image. Cũng nêu rõ multi-stage không tự bảo đảm an toàn, và đề cập quét lỗ hổng dependency cùng chạy non-root. Phân tích giới hạn và cách kiểm chứng cụ thể hỗ trợ mức 5; không có common mistake."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "tách riêng quá trình biên dịch và môi trường chạy thật",
+          "copy đúng phần artifact đã build cùng những thư viện runtime bắt buộc sang",
+          "chạy thử container từ image cuối để chắc chắn ứng dụng vẫn khởi động bình thường",
+          "không lỡ kẹt file `.env` hay key bí mật vào image",
+          "multi-stage không tự động giúp image an toàn tuyệt đối"
+        ],
+        "rationale": "Ứng viên chứng minh đầy đủ S1: stage build dùng SDK/công cụ biên dịch để tạo binary hoặc wheel, còn stage cuối chỉ giữ artifact và thư viện runtime cần thiết. S2 cũng được đáp ứng qua việc chạy thử image cuối và tránh đưa file cấu hình bí mật, key hoặc mã nguồn thừa vào image. S3 được giải thích rõ bằng việc nhấn mạnh multi-stage không tự động bảo đảm an toàn, đồng thời đề cập quét lỗ hổng dependency và chạy non-root. Đạt mức 4 vì bao phủ toàn bộ core, có bonus và ví dụ kiểm chứng cụ thể. Chưa đạt mức 5 vì chưa so sánh rõ các phương án phân phối thay thế hoặc phân tích sâu các trường hợp biên và failure mode."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-012",
+    "question_id": "BE-OPS-SENIOR-B03-02-EN",
+    "role": "backend",
+    "level": "senior",
+    "competency_id": "backend.devops_delivery",
+    "question_type": "behavioral",
+    "language": "en",
+    "split": "test",
+    "answer_text": "After an incident where our CI/CD control plane went down alongside a bad cluster rollout, I led the redesign and rehearsal of our platform recovery workflow. Because our identity provider and internal Git runner were hosted on the same failing cluster, we could not rely on standard deployment pipelines. I documented a clear recovery order with break-glass permissions: first restoring DNS and network routing via standalone Terraform state stored in an isolated backup account, then bootstrapping core secrets and control plane nodes using offline-cached artifacts and an external bastion CLI. During a scheduled game day where we simulated losing the primary management UI, the team executed the recovery in 38 minutes, meeting our 45-minute RTO target, though we still had to follow up on automating one manual TLS certificate rotation step.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "our identity provider and internal Git runner were hosted on the same failing cluster",
+          "break-glass permissions",
+          "first restoring DNS and network routing",
+          "offline-cached artifacts and an external bastion CLI",
+          "executed the recovery in 38 minutes, meeting our 45-minute RTO target",
+          "automating one manual TLS certificate rotation step"
+        ],
+        "rationale": "All core signals are supported: the answer identifies dependencies affected by the incident, describes a recovery order with break-glass permissions and fallback tools, and reports the rehearsal result and remaining automation work. It also demonstrates the bonus signal by keeping artifacts and execution access available outside the failed management platform. Score 4 is appropriate; the answer does not compare alternatives or discuss edge cases and verification in enough depth for 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "our identity provider and internal Git runner were hosted on the same failing cluster",
+          "I documented a clear recovery order with break-glass permissions",
+          "first restoring DNS and network routing",
+          "the team executed the recovery in 38 minutes, meeting our 45-minute RTO target",
+          "we still had to follow up on automating one manual TLS certificate rotation step",
+          "offline-cached artifacts and an external bastion CLI"
+        ],
+        "rationale": "The answer covers all core signals: it identifies the failed dependency scope and the resulting constraint, provides a permissioned fallback path with explicit execution order, and reports a game-day outcome against the RTO plus a remaining automation fix. It also demonstrates the bonus signal by using isolated Terraform state, offline artifacts, and an external bastion so recovery tools remain available when the main platform is down. This supports score 4. It does not compare alternative recovery approaches or analyze additional edge cases/failure modes deeply enough for score 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-013",
+    "question_id": "BE-PF-JUNIOR-B02-02-VI",
+    "role": "backend",
+    "level": "junior",
+    "competency_id": "backend.programming_fundamentals",
+    "question_type": "behavioral",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trong đồ án API đặt phòng bằng Python và FastAPI, em bật mypy ở chế độ strict và nó báo lỗi ở hàm tính tiền giảm giá vì kết quả tìm kiếm mã khuyến mãi có thể trả về `None`, nhưng em lại truy cập thẳng thuộc tính `discount_percent`. Thay vì tắt cảnh báo bằng `# type: ignore`, em kiểm tra lại nghiệp vụ và bổ sung nhánh kiểm tra `if promo is None` để trả về giá gốc hoặc ném lỗi nghiệp vụ rõ ràng khi mã không tồn tại. Vì type checker chỉ đảm bảo không gọi thuộc tính trên `None` chứ không kiểm tra đúng công thức tính, em viết thêm unit test cho trường hợp mã hết hạn và mã giảm vượt quá tổng đơn hàng để chắc chắn kết quả trả về không bị âm.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 3,
+      "consensus": 3
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "hàm tính tiền giảm giá vì kết quả tìm kiếm mã khuyến mãi có thể trả về `None`",
+          "Thay vì tắt cảnh báo bằng `# type: ignore`, em kiểm tra lại nghiệp vụ và bổ sung nhánh kiểm tra `if promo is None`",
+          "em viết thêm unit test cho trường hợp mã hết hạn và mã giảm vượt quá tổng đơn hàng để chắc chắn kết quả trả về không bị âm",
+          "type checker chỉ đảm bảo không gọi thuộc tính trên `None` chứ không kiểm tra đúng công thức tính"
+        ],
+        "rationale": "Đáp ứng đủ cả ba signal cốt lõi với tính năng và cảnh báo cụ thể, sửa nguyên nhân thay vì bỏ qua cảnh báo, và kiểm thử các tình huống nghiệp vụ mà type checker không bảo đảm. Signal bonus được thể hiện qua việc phân biệt giới hạn của type checker và bổ sung kiểm thử trực tiếp cho giải pháp. Đạt ngưỡng điểm 4; câu trả lời chưa so sánh phương án hay nêu cách xác minh chi tiết hơn để đạt mức 5."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "mypy ở chế độ strict và nó báo lỗi ở hàm tính tiền giảm giá",
+          "bổ sung nhánh kiểm tra `if promo is None`",
+          "em viết thêm unit test cho trường hợp mã hết hạn và mã giảm vượt quá tổng đơn hàng",
+          "chắc chắn kết quả trả về không bị âm"
+        ],
+        "rationale": "Ứng viên đáp ứng đầy đủ 3 signal cốt lõi: nêu rõ tính năng và cảnh báo cụ thể từ mypy, sửa nguyên nhân bằng cách xử lý trường hợp promo là None thay vì tắt cảnh báo, và bổ sung kiểm thử nghiệp vụ cho mã hết hạn và mức giảm vượt tổng tiền với kết quả mong đợi là không âm. Chưa thể hiện thêm một signal bonus độc lập ngoài các kiểm thử cốt lõi, nên điểm phù hợp là 3."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_2 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-014",
+    "question_id": "BE-PF-MIDDLE-B01-01-VI",
+    "role": "backend",
+    "level": "middle",
+    "competency_id": "backend.programming_fundamentals",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Ở đây dù có `await Promise.resolve()` trong vòng lặp nhưng về nguyên tắc mọi lệnh `await` đều nhường quyền điều khiển cho các timer chạy ngay ở lượt kế tiếp, có điều ở trường hợp này mỗi lượt xử lý item lại quá nặng nên tổng thời gian vẫn bị kéo dài. Để khắc phục, mình sẽ gom danh sách thành từng batch nhỏ khoảng vài trăm phần tử rồi dùng `setImmediate` để chuyển sang pha tiếp theo của event loop, hoặc tách phần tính toán CPU-bound sang `worker_threads` nếu mỗi item tốn nhiều CPU, dù phải chịu thêm chi phí serialize dữ liệu sang worker. Sau khi sửa, mình đo lại event-loop delay, latency p95 và p99 của các request khác, cũng như CPU và throughput trên cùng tập tải để xác nhận hệ thống đáp ứng đúng và kiểm soát số lượng job đang chờ.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S1",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Cho rằng mọi await đều cho timer chạy ngay."
+        ],
+        "evidence_quotes": [
+          "mọi lệnh `await` đều nhường quyền điều khiển cho các timer chạy ngay ở lượt kế tiếp",
+          "gom danh sách thành từng batch nhỏ khoảng vài trăm phần tử rồi dùng `setImmediate`",
+          "tách phần tính toán CPU-bound sang `worker_threads`",
+          "đo lại event-loop delay, latency p95 và p99 của các request khác, cũng như CPU và throughput trên cùng tập tải",
+          "kiểm soát số lượng job đang chờ"
+        ],
+        "rationale": "Câu trả lời đề xuất chia batch và nhường bằng setImmediate, đồng thời chọn worker_threads cho tác vụ CPU-bound và nêu chi phí serialize dữ liệu. Cũng đề cập các phép đo cần thiết trên cùng workload và giới hạn số job đang chờ. Tuy nhiên, câu trả lời mắc lỗi phổ biến khi khẳng định mọi await đều cho timer chạy ngay; Promise.resolve tạo continuation microtask, nên chuỗi continuation dài vẫn có thể trì hoãn timer và I/O. Lỗi chưa được đính chính nên điểm tối đa là 2. Chưa nêu việc tách queue wait khỏi processing time."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S1",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Cho rằng mọi await đều cho timer chạy ngay."
+        ],
+        "evidence_quotes": [
+          "mọi lệnh `await` đều nhường quyền điều khiển cho các timer chạy ngay ở lượt kế tiếp",
+          "gom danh sách thành từng batch nhỏ khoảng vài trăm phần tử rồi dùng `setImmediate`",
+          "tách phần tính toán CPU-bound sang `worker_threads`",
+          "chịu thêm chi phí serialize dữ liệu sang worker",
+          "đo lại event-loop delay, latency p95 và p99 của các request khác, cũng như CPU và throughput"
+        ],
+        "rationale": "Ứng viên nêu đúng hướng chia batch với `setImmediate`, chuyển CPU-bound sang worker threads và đề cập chi phí serialize, nên hỗ trợ S2. Cũng đưa ra phép đo loop delay, request latency, CPU, throughput cùng workload và kiểm soát số job đang chờ, hỗ trợ S3. Tuy nhiên, ứng viên mắc lỗi cốt lõi khi khẳng định mọi `await` đều cho timer chạy ngay; `await Promise.resolve()` tiếp tục qua microtask và chuỗi microtask dài có thể trì hoãn timer/I/O, nên S1 không được hỗ trợ. Không đề cập tách queue wait khỏi processing time nên thiếu S4. Lỗi common_mistake này giới hạn điểm tối đa ở mức 2."
+      }
+    },
+    "signals_found": [
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S1",
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-015",
+    "question_id": "BE-SEC-MIDDLE-B02-02-EN",
+    "role": "backend",
+    "level": "middle",
+    "competency_id": "backend.security_basics",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "First, I would inspect the lockfile and build manifest to verify the exact version deployed in production, whether the package is a direct or transitive dependency, and under what conditions the vulnerable code path is reachable and exposed externally. Based on actual reachability and exploitability, I would prioritize upgrading the package or applying a temporary workaround such as disabling the affected feature or adding a WAF rule, then run the full test suite to catch breaking changes. If an upgrade cannot ship immediately, I log a ticket with an explicit owner, remediation deadline, and risk justification rather than dismissing the alert just because it isn't trivially reproduced.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 3,
+      "consensus": 3
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "verify the exact version deployed in production, whether the package is a direct or transitive dependency",
+          "under what conditions the vulnerable code path is reachable and exposed externally",
+          "prioritize upgrading the package or applying a temporary workaround",
+          "run the full test suite to catch breaking changes",
+          "an explicit owner, remediation deadline, and risk justification rather than dismissing the alert"
+        ],
+        "rationale": "All core signals are supported: the answer checks deployed version, dependency type, reachability and exposure; prioritizes upgrade or mitigation based on risk and checks regressions; and assigns an owner and deadline with rationale rather than dismissing an unreproduced issue. It also clearly explains a bonus mitigation approach, meeting the score-4 threshold. It does not verify that the deployed artifact contains the fixed version, so S4 is missing; score 5 is not supported."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "verify the exact version deployed in production",
+          "whether the package is a direct or transitive dependency",
+          "under what conditions the vulnerable code path is reachable and exposed externally",
+          "prioritize upgrading the package or applying a temporary workaround",
+          "run the full test suite to catch breaking changes",
+          "an explicit owner, remediation deadline, and risk justification rather than dismissing the alert"
+        ],
+        "rationale": "The answer clearly covers all three core signals: it verifies the deployed version, dependency type, reachability, and external exposure; prioritizes upgrading or mitigating based on risk while checking regressions; and assigns ownership, a deadline, and risk justification without dismissing an unreproduced issue. It does not clearly verify that the deployed artifact after remediation actually contains the fixed version, so the bonus requirement for score 4 is missing. No common mistake is triggered."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_2 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-016",
+    "question_id": "BE-SEC-SENIOR-B02-01-VI",
+    "role": "backend",
+    "level": "senior",
+    "competency_id": "backend.security_basics",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi review kiến trúc multi-tenant lưu tài liệu nhạy cảm, mình bắt đầu từ việc lập bản đồ tài sản và các đường đi dữ liệu để chốt nơi thiết lập tenant context đáng tin cậy từ token đã ký trên server, tuyệt đối không lấy `tenant_id` từ payload client gửi lên. Mình bố trí phòng thủ nhiều lớp: kiểm tra quyền sở hữu tài nguyên ở tầng nghiệp vụ, bật Row-Level Security hoặc tách prefix/khóa mã hóa riêng theo tenant ở tầng lưu trữ, và siết chặt network policy giữa các service để giả sử một lớp cấu hình sai thì lớp sau vẫn chặn được. Mình cũng rà kỹ nguy cơ rò rỉ gián tiếp qua key cache dùng chung, file export chạy nền hoặc log lỗi. Để kiểm chứng, tụi mình viết test tự động giả lập user tenant A cố truy cập tài liệu tenant B qua cả API chính lẫn đường tải file và test kịch bản tắt nhầm một lớp kiểm soát.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "lập bản đồ tài sản và các đường đi dữ liệu",
+          "tenant context đáng tin cậy từ token đã ký trên server",
+          "kiểm tra quyền sở hữu tài nguyên ở tầng nghiệp vụ",
+          "Row-Level Security hoặc tách prefix/khóa mã hóa riêng theo tenant",
+          "siết chặt network policy giữa các service",
+          "test tự động giả lập user tenant A cố truy cập tài liệu tenant B",
+          "test kịch bản tắt nhầm một lớp kiểm soát",
+          "key cache dùng chung, file export chạy nền hoặc log lỗi"
+        ],
+        "rationale": "Đáp án chứng minh đầy đủ cả ba core: xác định tài sản, luồng dữ liệu và nguồn tenant context đáng tin cậy; phối hợp authorization ở tầng nghiệp vụ với kiểm soát lưu trữ và mạng; kiểm thử truy cập chéo tenant trên API và tải file, đồng thời thử tình huống một lớp bị tắt. Cũng nêu rõ nguy cơ rò rỉ qua cache, export và log, đáp ứng bonus. Đạt mức 4; chưa phân tích rõ ưu nhược điểm để so sánh các lựa chọn kiểm soát, điều kiện biên và rủi ro còn lại ở mức cần thiết cho điểm 5."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "lập bản đồ tài sản và các đường đi dữ liệu",
+          "tenant context đáng tin cậy từ token đã ký trên server",
+          "kiểm tra quyền sở hữu tài nguyên ở tầng nghiệp vụ",
+          "bật Row-Level Security hoặc tách prefix/khóa mã hóa riêng theo tenant",
+          "siết chặt network policy giữa các service",
+          "giả sử một lớp cấu hình sai thì lớp sau vẫn chặn được",
+          "rò rỉ gián tiếp qua key cache dùng chung, file export chạy nền hoặc log lỗi",
+          "test tự động giả lập user tenant A cố truy cập tài liệu tenant B",
+          "test kịch bản tắt nhầm một lớp kiểm soát"
+        ],
+        "rationale": "Ứng viên bao phủ đầy đủ cả 3 core signal: xác định tài sản và luồng dữ liệu, thiết lập tenant context đáng tin từ token đã ký phía server, kết hợp kiểm soát authorization ở nghiệp vụ với tách quyền lưu trữ và network policy, đồng thời kiểm thử truy cập chéo tenant qua nhiều đường và khi một lớp bị tắt. Bonus S4 cũng được giải thích rõ qua cache, export và log. Câu trả lời còn thể hiện defense in depth, phân biệt các phương án lưu trữ như RLS hoặc tách prefix/khóa mã hóa, phân tích failure mode cấu hình sai và nêu kiểm chứng tự động cụ thể. Không kích hoạt common mistake vì ứng viên explicitly không tin tenant_id do client gửi."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_2 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-017",
+    "question_id": "BE-SD-INTERN-B01-01-VI",
+    "role": "backend",
+    "level": "intern",
+    "competency_id": "backend.system_design",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi người dùng bấm vào trang chi tiết sản phẩm, trình duyệt trên thiết bị người dùng đóng vai trò Client gửi request HTTP đi và nhận HTML hoặc JSON về để hiển thị giao diện lên màn hình. Sau đó yêu cầu sẽ đi qua Web Server để tiếp nhận kết nối và có thể phục vụ các file tĩnh như ảnh, CSS hoặc chuyển tiếp request vào bên trong cho hệ thống xử lý và lấy dữ liệu sản phẩm về trả lại.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2",
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "trình duyệt trên thiết bị người dùng đóng vai trò Client gửi request HTTP đi và nhận HTML hoặc JSON về để hiển thị giao diện lên màn hình",
+          "Web Server để tiếp nhận kết nối và có thể phục vụ các file tĩnh như ảnh, CSS hoặc chuyển tiếp request vào bên trong"
+        ],
+        "rationale": "Đáp án mô tả đúng Client và Web Server, nên hỗ trợ S1. Không giải thích vai trò riêng của Application Server trong xử lý nghiệp vụ và Database trong lưu trữ/truy vấn dữ liệu (S2), cũng không nêu việc một tiến trình có thể đảm nhận nhiều vai trò tùy kiến trúc (S3). Có 1/2 core signal được hỗ trợ, dưới ngưỡng 2/3 nên đạt điểm 2. Không có common mistake nào được khẳng định."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2",
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "trình duyệt trên thiết bị người dùng đóng vai trò Client gửi request HTTP đi và nhận HTML hoặc JSON về",
+          "Web Server để tiếp nhận kết nối và có thể phục vụ các file tĩnh như ảnh, CSS hoặc chuyển tiếp request"
+        ],
+        "rationale": "Ứng viên mô tả đúng vai trò của Client và Web Server, bao gồm gửi/nhận HTTP, phục vụ file tĩnh và chuyển tiếp request. Tuy nhiên chưa nêu Application Server xử lý nghiệp vụ cũng như Database lưu trữ và truy vấn dữ liệu, nên chỉ hỗ trợ 1/2 core signal. Không có common mistake nào được kích hoạt."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2",
+      "S3"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-018",
+    "question_id": "BE-SD-SENIOR-B01-01-EN",
+    "role": "backend",
+    "level": "senior",
+    "competency_id": "backend.system_design",
+    "question_type": "technical",
+    "language": "en",
+    "split": "test",
+    "answer_text": "Given changing domain boundaries and a small ops team, I would start with a modular monolith rather than jumping straight to microservices. Instead of splitting modules around database tables, I would group code by business capabilities, team ownership, and transactional coupling so each team owns clear module interfaces. Moving to microservices brings independent scaling and deployment, but introduces network latency, eventual consistency, distributed tracing, and operational overhead our limited ops team cannot easily absorb right now. I would enforce strict module boundaries and data ownership inside the monolith first, and define concrete extraction criteria—such as independent scaling bottlenecks or stable domain contracts—before spinning out any service later.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I would group code by business capabilities, team ownership, and transactional coupling",
+          "Moving to microservices brings independent scaling and deployment, but introduces network latency, eventual consistency, distributed tracing, and operational overhead",
+          "I would enforce strict module boundaries and data ownership inside the monolith first, and define concrete extraction criteria",
+          "rather than jumping straight to microservices"
+        ],
+        "rationale": "The answer covers all core signals: it defines boundaries by business capabilities, ownership, and coupling rather than tables; weighs microservices’ deployment and scaling benefits against distributed consistency and operational costs; and recommends a modular-monolith-first path with explicit extraction criteria and boundary controls. It also clearly treats microservices as optional for establishing module ownership. This supports a 4. It does not reach 5 because it does not analyze specific edge cases or failure modes in depth or explain how to verify the design."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I would group code by business capabilities, team ownership, and transactional coupling",
+          "Moving to microservices brings independent scaling and deployment, but introduces network latency, eventual consistency, distributed tracing, and operational overhead",
+          "define concrete extraction criteria—such as independent scaling bottlenecks or stable domain contracts—before spinning out any service later",
+          "I would start with a modular monolith rather than jumping straight to microservices"
+        ],
+        "rationale": "The answer fully covers all core signals: it defines boundaries using business capabilities, ownership, and transactional coupling rather than tables; compares deployment and scaling benefits against distributed communication, consistency, and operational costs; and proposes an incremental modular-monolith path with strict interfaces, data ownership, and explicit extraction criteria. It also clearly treats microservices as optional rather than necessary, satisfying the bonus signal. It does not reach 5 because it does not provide concrete verification methods, detailed edge-case analysis, or failure-mode handling for the proposed architecture."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-019",
+    "question_id": "BE-VCR-JUNIOR-B03-01-VI",
+    "role": "backend",
+    "level": "junior",
+    "competency_id": "backend.version_control_code_review",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi review PR này, em sẽ tránh viết nhận xét chung chung mà chỉ thẳng vào hai tình huống chưa rõ cách xử lý. Ví dụ em sẽ bình luận ngay tại hàm tính tổng: hiện tại nếu giỏ hàng rỗng hoặc client gửi quantity âm thì code sẽ xử lý thế nào, và mình cần xác nhận lại với yêu cầu nghiệp vụ xem nên trả tổng bằng 0 hay trả lỗi 400 Bad Request ngay ở tầng validation. Em cũng sẽ nhẹ nhàng đề nghị tác giả bổ sung kiểm tra đầu vào nếu cần và viết thêm hai unit test cho hai trường hợp biên này để chứng minh hành vi đúng. Ngoài ra, nếu có góp ý nhỏ về đặt tên biến hay format cho dễ đọc hơn, em sẽ gắn nhãn rõ đó chỉ là gợi ý nhỏ để phân biệt với lỗi logic bắt buộc phải sửa.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "nếu giỏ hàng rỗng hoặc client gửi quantity âm thì code sẽ xử lý thế nào",
+          "cần xác nhận lại với yêu cầu nghiệp vụ xem nên trả tổng bằng 0 hay trả lỗi 400 Bad Request",
+          "đề nghị tác giả bổ sung kiểm tra đầu vào nếu cần và viết thêm hai unit test",
+          "em sẽ gắn nhãn rõ đó chỉ là gợi ý nhỏ để phân biệt với lỗi logic bắt buộc phải sửa"
+        ],
+        "rationale": "Đáp án bao quát toàn bộ core: nêu cụ thể hai trường hợp biên và đề nghị xác nhận hành vi theo yêu cầu nghiệp vụ; đưa ra kiểm tra đầu vào cùng unit test để chứng minh, với cách phản hồi tôn trọng. Cũng phân biệt rõ góp ý nhỏ về tên/format với lỗi logic cần sửa, nên đáp ứng điều kiện bonus cho điểm 4. Chưa có so sánh phương án sâu hơn hoặc cách kiểm chứng mở rộng để đạt điểm 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "nếu giỏ hàng rỗng hoặc client gửi quantity âm thì code sẽ xử lý thế nào",
+          "nên trả tổng bằng 0 hay trả lỗi 400 Bad Request ngay ở tầng validation",
+          "bổ sung kiểm tra đầu vào nếu cần và viết thêm hai unit test cho hai trường hợp biên này",
+          "gắn nhãn rõ đó chỉ là gợi ý nhỏ để phân biệt với lỗi logic bắt buộc phải sửa"
+        ],
+        "rationale": "Câu trả lời bao phủ đầy đủ hai core signal và bonus: nêu rõ các trường hợp biên, hỏi lại hợp đồng nghiệp vụ thay vì tự áp quy tắc; đề nghị kiểm tra validation/logic và bổ sung unit test với phản hồi tôn trọng; đồng thời phân biệt lỗi bắt buộc sửa với góp ý về tên biến/format. Đạt mức 4 nhờ có áp dụng cụ thể và lý do rõ ràng. Chưa đạt mức 5 vì chưa phân tích sâu các failure mode hoặc cách kiểm chứng mở rộng ngoài hai unit test được đề xuất."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-020",
+    "question_id": "BE-VCR-MIDDLE-B02-02-EN",
+    "role": "backend",
+    "level": "middle",
+    "competency_id": "backend.version_control_code_review",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "Because main already contains incomplete v2.5 work, I would create a hotfix branch directly from the v2.4 production release tag or maintenance branch so none of the unfinished features leak into production. After implementing the fix, I run the full regression suite against the build artifact, tag a new patch version like v2.4.1 without modifying the existing v2.4 tag, and deploy through the standard release pipeline. Once deployed, I cherry-pick or merge the hotfix commit back into main and any active release branches, resolving conflicts carefully and verifying the behavior still passes tests there.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "create a hotfix branch directly from the v2.4 production release tag or maintenance branch",
+          "run the full regression suite against the build artifact",
+          "tag a new patch version like v2.4.1 without modifying the existing v2.4 tag",
+          "cherry-pick or merge the hotfix commit back into main and any active release branches",
+          "resolving conflicts carefully and verifying the behavior still passes tests there"
+        ],
+        "rationale": "All core signals are clearly supported, and the answer also explicitly avoids mutating the released tag. This meets the score-4 criteria. It does not compare propagation strategies or analyze edge cases with concrete verification in enough depth for score 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "create a hotfix branch directly from the v2.4 production release tag or maintenance branch",
+          "run the full regression suite against the build artifact, tag a new patch version like v2.4.1",
+          "deploy through the standard release pipeline",
+          "cherry-pick or merge the hotfix commit back into main and any active release branches",
+          "resolving conflicts carefully and verifying the behavior still passes tests there",
+          "without modifying the existing v2.4 tag"
+        ],
+        "rationale": "The answer covers all core signals: it starts from the production v2.4 tag or maintenance branch, tests the artifact, creates a traceable v2.4.1 tag, deploys through the release pipeline, and propagates the fix to main and active release branches while handling conflicts and re-verifying behavior. It also clearly avoids mutating the existing v2.4 tag, satisfying the bonus signal. The response does not fully compare propagation strategies or analyze edge cases and failure modes in enough depth for a 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-021",
+    "question_id": "DA-BA-MIDDLE-B02-01-VI",
+    "role": "data_analyst",
+    "level": "middle",
+    "competency_id": "da.business_acumen",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Mình sẽ không chỉ nhìn vào mức tăng 15% số lượng đơn hay doanh thu gộp vì giảm giá trực tiếp làm co biên lợi nhuận mỗi đơn. Thay vào đó, mình mô hình hóa tổng lợi nhuận đóng góp sau khi trừ giá vốn, chi phí khuyến mãi và ước tính LTV theo cùng khung thời gian để so sánh với kịch bản giữ nguyên giá. Con số tăng 15% đơn hàng hiện mới là giả định chứ chưa phải kết quả chắc chắn, nên mình cũng cần bổ sung thêm dữ liệu về tỷ lệ quay lại lịch sử và cơ cấu khách hàng mới so với khách cũ. Cuối cùng mình đề xuất chạy thử nghiệm A/B hoặc pilot ở một tập khách hàng nhỏ trước, đặt sẵn ngưỡng cảnh báo nếu biên lợi nhuận gộp hoặc retention giảm quá mức cho phép thì dừng ngay chứ chưa áp dụng đại trà.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 3,
+      "consensus": 4
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "mô hình hóa tổng lợi nhuận đóng góp sau khi trừ giá vốn, chi phí khuyến mãi và ước tính LTV theo cùng khung thời gian",
+          "Con số tăng 15% đơn hàng hiện mới là giả định chứ chưa phải kết quả chắc chắn",
+          "cần bổ sung thêm dữ liệu về tỷ lệ quay lại lịch sử và cơ cấu khách hàng mới so với khách cũ",
+          "chạy thử nghiệm A/B hoặc pilot ở một tập khách hàng nhỏ trước, đặt sẵn ngưỡng cảnh báo"
+        ],
+        "rationale": "Đáp ứng đầy đủ ba signal core: so sánh lợi nhuận đóng góp và LTV trong cùng kỳ thay vì chỉ nhìn số đơn/doanh thu; xem mức tăng 15% là giả định và nêu dữ liệu còn thiếu; đề xuất thử nghiệm/pilot với guardrails trước khi mở rộng. Chưa có phân tích ngưỡng hòa vốn, độ nhạy, cannibalization hoặc chi phí vận hành để đáp ứng S4. Đủ core và có hành động áp dụng cụ thể kèm lý do, nên đạt 4; không có common mistake."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "mô hình hóa tổng lợi nhuận đóng góp sau khi trừ giá vốn, chi phí khuyến mãi và ước tính LTV theo cùng khung thời gian",
+          "Con số tăng 15% đơn hàng hiện mới là giả định chứ chưa phải kết quả chắc chắn",
+          "cần bổ sung thêm dữ liệu về tỷ lệ quay lại lịch sử và cơ cấu khách hàng mới so với khách cũ",
+          "đề xuất chạy thử nghiệm A/B hoặc pilot ở một tập khách hàng nhỏ trước, đặt sẵn ngưỡng cảnh báo nếu biên lợi nhuận gộp hoặc retention giảm quá mức cho phép thì dừng ngay"
+        ],
+        "rationale": "Ứng viên chứng minh đầy đủ cả ba core signals: so sánh lợi nhuận đóng góp và LTV/retention thay vì chỉ nhìn đơn hàng hoặc doanh thu; mô hình hóa tác động của giá vốn, chi phí khuyến mãi và thừa nhận mức tăng 15% là giả định còn cần thêm dữ liệu; đồng thời đề xuất A/B test hoặc pilot với guardrails về lợi nhuận và retention. Tuy nhiên, chưa có bonus signal về tính ngưỡng hòa vốn, phân tích độ nhạy, cannibalization hoặc chi phí vận hành, nên điểm phù hợp là 3."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-022",
+    "question_id": "DA-BA-SENIOR-B03-01-VI",
+    "role": "data_analyst",
+    "level": "senior",
+    "competency_id": "da.business_acumen",
+    "question_type": "behavioral",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trước đây bộ phận tăng trưởng từng yêu cầu mình phân tích nguyên nhân lượng người dùng mở app mỗi ngày bị chững lại ở nhóm người dùng mới để làm căn cứ chạy thêm thông báo đẩy. Khi trực tiếp phụ trách bài toán, mình đối chiếu dữ liệu phễu và phát hiện vấn đề không nằm ở tần suất nhắc người dùng mà ở bước xác thực danh tính kéo dài khiến nhiều người bỏ dở ngay phiên đầu. Mình đặt lại câu hỏi với lãnh đạo sản phẩm rằng quyết định chiến lược cần giải quyết là cải thiện tỷ lệ hoàn tất onboarding hay tăng chi phí kéo người quay lại, đồng thời đưa bằng chứng chênh lệch retention giữa hai nhóm. Họ đồng ý chuyển trọng tâm sang tối ưu luồng onboarding trước khi chạy chiến dịch thông báo, giúp tỷ lệ kích hoạt tăng khoảng 9% sau một quý dù vẫn còn một vài bước kiểm duyệt thủ công chưa tự động hóa hết. Sau khi ra mắt, mình thiết lập bảng theo dõi theo cohort hằng tuần và rút ra bài học là luôn gắn câu hỏi phân tích với điểm đòn bẩy thực tế thay vì chỉ trả lời đúng đề bài ban đầu.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "Khi trực tiếp phụ trách bài toán",
+          "đối chiếu dữ liệu phễu và phát hiện vấn đề không nằm ở tần suất nhắc người dùng",
+          "Mình đặt lại câu hỏi với lãnh đạo sản phẩm",
+          "Họ đồng ý chuyển trọng tâm sang tối ưu luồng onboarding",
+          "giúp tỷ lệ kích hoạt tăng khoảng 9% sau một quý",
+          "vẫn còn một vài bước kiểm duyệt thủ công chưa tự động hóa hết",
+          "mình thiết lập bảng theo dõi theo cohort hằng tuần"
+        ],
+        "rationale": "Câu trả lời bao phủ đủ các tín hiệu core: nêu yêu cầu ban đầu và vai trò trực tiếp, dùng dữ liệu phễu để định hình lại vấn đề với lãnh đạo, rồi đưa ra hướng hành động có ảnh hưởng quan sát được và nêu giới hạn. Cũng có theo dõi sau quyết định và bài học tư vấn, đáp ứng bonus. Chấm 4 vì chưa phân tích rõ các trường hợp biên hoặc rủi ro và cách kiểm chứng vượt quá việc theo dõi cohort."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "bộ phận tăng trưởng từng yêu cầu mình phân tích nguyên nhân lượng người dùng mở app mỗi ngày bị chững lại",
+          "Mình đặt lại câu hỏi với lãnh đạo sản phẩm rằng quyết định chiến lược cần giải quyết là cải thiện tỷ lệ hoàn tất onboarding hay tăng chi phí kéo người quay lại",
+          "Họ đồng ý chuyển trọng tâm sang tối ưu luồng onboarding trước khi chạy chiến dịch thông báo, giúp tỷ lệ kích hoạt tăng khoảng 9% sau một quý",
+          "Sau khi ra mắt, mình thiết lập bảng theo dõi theo cohort hằng tuần và rút ra bài học là luôn gắn câu hỏi phân tích với điểm đòn bẩy thực tế"
+        ],
+        "rationale": "Ứng viên bao phủ đầy đủ các core signal: nêu rõ yêu cầu ban đầu, quyết định cần hỗ trợ và vai trò trực tiếp; dùng phân tích phễu, bằng chứng retention và câu hỏi định hướng để thay đổi mục tiêu từ tăng thông báo đẩy sang tối ưu onboarding; nêu quyết định được stakeholder chấp thuận cùng tác động tăng khoảng 9%, đồng thời chỉ ra giới hạn còn bước kiểm duyệt thủ công. Ứng viên cũng mô tả theo dõi cohort hằng tuần và bài học tư vấn, đáp ứng bonus. Câu trả lời chưa đạt mức 5 vì chưa phân tích đầy đủ các trường hợp biên, rủi ro hoặc phương án cạnh tranh và chưa nêu thiết kế kiểm chứng tác động đủ cụ thể ngoài theo dõi sau ra mắt."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-023",
+    "question_id": "DA-CS-INTERN-B02-01-VI",
+    "role": "data_analyst",
+    "level": "intern",
+    "competency_id": "da.communication_stakeholder",
+    "question_type": "behavioral",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trong kỳ thực tập trước, em phụ trách tổng hợp báo cáo doanh thu tuần nhưng sáng thứ Năm phát hiện nguồn dữ liệu từ chi nhánh miền Trung bị lỗi đồng bộ từ tối hôm trước, có nguy cơ không kịp họp sáng thứ Sáu. Em lập tức nhắn báo sớm cho anh quản lý thay vì đợi đến sát giờ họp, nêu rõ phần dữ liệu đang bị thiếu, ảnh hưởng đến tỷ lệ hoàn thành chung và đề xuất hai phương án là nộp đúng hạn với dữ liệu hiện có kèm ghi chú hoặc dời phần tổng hợp chi nhánh đó sang chiều thứ Sáu. Khi gửi bản báo cáo tạm, em ghi chú rõ ngay đầu trang là số liệu chưa gồm chi nhánh miền Trung trong hai ngày cuối tuần để mọi người không hiểu nhầm là doanh số khu vực này tụt về không. Khi kỹ thuật đồng bộ lại xong, em chạy lại bảng tổng hợp, gửi bản cập nhật thay thế và tự đặt thêm một bước kiểm tra log nguồn vào sáng thứ Tư để không bị động lặp lại.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 5,
+      "consensus": 4
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "em phụ trách tổng hợp báo cáo doanh thu tuần nhưng sáng thứ Năm phát hiện nguồn dữ liệu từ chi nhánh miền Trung bị lỗi đồng bộ",
+          "Em lập tức nhắn báo sớm cho anh quản lý",
+          "đề xuất hai phương án là nộp đúng hạn với dữ liệu hiện có kèm ghi chú hoặc dời phần tổng hợp chi nhánh đó sang chiều thứ Sáu",
+          "em ghi chú rõ ngay đầu trang là số liệu chưa gồm chi nhánh miền Trung trong hai ngày cuối tuần để mọi người không hiểu nhầm",
+          "em chạy lại bảng tổng hợp, gửi bản cập nhật thay thế",
+          "tự đặt thêm một bước kiểm tra log nguồn vào sáng thứ Tư"
+        ],
+        "rationale": "Đáp ứng đầy đủ cả ba signal core: nêu tình huống và nguồn lỗi cụ thể, báo sớm tác động cùng các phương án bàn giao/thời hạn, và ghi rõ phần thiếu cũng như ảnh hưởng đến cách đọc số liệu. Cũng có bonus về cập nhật báo cáo khi nguồn được khôi phục và biện pháp tránh lặp lại. Không có common mistake; đạt mức 4."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "sáng thứ Năm phát hiện nguồn dữ liệu từ chi nhánh miền Trung bị lỗi đồng bộ",
+          "Em lập tức nhắn báo sớm cho anh quản lý",
+          "đề xuất hai phương án là nộp đúng hạn với dữ liệu hiện có kèm ghi chú hoặc dời phần tổng hợp chi nhánh đó sang chiều thứ Sáu",
+          "em ghi chú rõ ngay đầu trang là số liệu chưa gồm chi nhánh miền Trung trong hai ngày cuối tuần",
+          "Khi kỹ thuật đồng bộ lại xong, em chạy lại bảng tổng hợp, gửi bản cập nhật thay thế và tự đặt thêm một bước kiểm tra log nguồn"
+        ],
+        "rationale": "Câu trả lời chứng minh đầy đủ 3 core và bonus. Ứng viên nêu tình huống, phần việc, nguồn thiếu và nguy cơ trễ; báo sớm tác động cho quản lý và so sánh hai phương án bàn giao/điều chỉnh thời hạn. Khi bàn giao, ứng viên ghi rõ phần dữ liệu thiếu và ảnh hưởng để tránh diễn giải sai. Ngoài ra, ứng viên cập nhật báo cáo sau khi nguồn được khôi phục và bổ sung kiểm tra log để tránh lặp lại. Câu trả lời còn phân tích rủi ro người nhận hiểu nhầm số liệu, so sánh phương án và nêu cách kiểm chứng phù hợp, nên đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-024",
+    "question_id": "DA-CS-MIDDLE-B03-01-VI",
+    "role": "data_analyst",
+    "level": "middle",
+    "competency_id": "da.communication_stakeholder",
+    "question_type": "behavioral",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi chuyển giao dự án theo dõi tỷ lệ chuyển đổi cho bạn chuyên viên mới, mình viết một trang tài liệu hướng dẫn ngay trong kho lưu trữ của nhóm, ghi rõ mục đích kinh doanh, công thức chi tiết của từng chỉ số, bảng nguồn đầu vào và các giả định quan trọng như việc loại trừ đơn test nội bộ. Mình đính kèm sẵn các câu truy vấn SQL mẫu có chú thích, hướng dẫn cách xin quyền đọc dữ liệu trên kho dữ liệu và ví dụ kết quả của một tuần chuẩn để bạn ấy chạy thử đối chiếu xem số có khớp không. Sau khi gửi tài liệu, mình ngồi cùng bạn ấy chạy lại luồng từ đầu và sửa lại ngay hai chỗ mô tả điều kiện lọc bị tối nghĩa khiến bạn ấy hiểu nhầm. Ngoài ra mình cũng gắn tên người phụ trách chính cho bộ chỉ số và quy định cứ mỗi lần đổi định nghĩa bảng nguồn là phải cập nhật lại phiên bản tài liệu đi kèm.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "ghi rõ mục đích kinh doanh, công thức chi tiết của từng chỉ số, bảng nguồn đầu vào và các giả định quan trọng",
+          "các câu truy vấn SQL mẫu có chú thích, hướng dẫn cách xin quyền đọc dữ liệu",
+          "ví dụ kết quả của một tuần chuẩn để bạn ấy chạy thử đối chiếu xem số có khớp không",
+          "ngồi cùng bạn ấy chạy lại luồng từ đầu và sửa lại ngay hai chỗ mô tả điều kiện lọc bị tối nghĩa",
+          "gắn tên người phụ trách chính cho bộ chỉ số và quy định cứ mỗi lần đổi định nghĩa bảng nguồn là phải cập nhật lại phiên bản tài liệu đi kèm"
+        ],
+        "rationale": "Đáp án chứng minh đầy đủ cả ba signal core: tài liệu nêu bối cảnh, định nghĩa metric, nguồn và giả định; cung cấp hướng dẫn truy vấn, quyền truy cập và ví dụ để tái hiện; đồng thời kiểm tra người mới chạy lại và cập nhật tài liệu dựa trên chỗ họ hiểu nhầm. Signal bonus về owner và cập nhật phiên bản cũng được áp dụng rõ ràng. Đạt mức 4; chưa có so sánh phương án, phân tích trường hợp biên và cách kiểm chứng mở rộng để đạt mức 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "ghi rõ mục đích kinh doanh, công thức chi tiết của từng chỉ số, bảng nguồn đầu vào và các giả định quan trọng như việc loại trừ đơn test nội bộ",
+          "đính kèm sẵn các câu truy vấn SQL mẫu có chú thích, hướng dẫn cách xin quyền đọc dữ liệu trên kho dữ liệu và ví dụ kết quả của một tuần chuẩn để bạn ấy chạy thử đối chiếu xem số có khớp không",
+          "mình ngồi cùng bạn ấy chạy lại luồng từ đầu và sửa lại ngay hai chỗ mô tả điều kiện lọc bị tối nghĩa khiến bạn ấy hiểu nhầm",
+          "gắn tên người phụ trách chính cho bộ chỉ số và quy định cứ mỗi lần đổi định nghĩa bảng nguồn là phải cập nhật lại phiên bản tài liệu đi kèm"
+        ],
+        "rationale": "Ứng viên chứng minh đầy đủ 3 core signal: tài liệu có bối cảnh kinh doanh, định nghĩa metric, nguồn và giả định; có SQL mẫu, hướng dẫn quyền truy cập và kết quả chuẩn để tái hiện; đồng thời kiểm tra trực tiếp người mới chạy lại và sửa tài liệu theo phản hồi. Bonus cũng được đáp ứng rõ qua việc chỉ định owner và cập nhật phiên bản khi định nghĩa nguồn thay đổi. Câu trả lời đạt mức 4 vì có ví dụ áp dụng cụ thể và lý do phù hợp, nhưng chưa thể hiện rõ việc so sánh các phương án, phân tích nhiều trường hợp biên hoặc failure mode để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-025",
+    "question_id": "DA-DQG-MIDDLE-B01-01-VI",
+    "role": "data_analyst",
+    "level": "middle",
+    "competency_id": "da.data_quality_governance",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trước hết mình cần thống nhất định nghĩa cấp độ dòng dữ liệu (grain) của đơn hàng và hợp đồng dữ liệu chung cho cả ba nguồn, kèm các bài kiểm tra tự động về độ đầy đủ, tính duy nhất của mã đơn, giá trị hợp lệ (như tổng tiền không âm) và tính kịp thời theo mốc giờ quy định. Các bài kiểm tra này sẽ chạy tự động ngay sau bước nạp dữ liệu thô và sau bước làm sạch ở tầng trung gian, mỗi lần chạy đều ghi log gắn rõ ngày dữ liệu và tên nguồn để dễ truy vết. Khi có lỗi, mình phân chia mức độ rõ ràng: lỗi nghiêm trọng như trùng khóa chính hoặc mất toàn bộ file nguồn thì chặn không cho cập nhật bảng báo cáo và báo ngay cho owner nguồn đó xử lý chạy bù; còn lỗi nhẹ như thiếu một vài trường phụ không ảnh hưởng doanh thu chính thì chỉ ghi cảnh báo để kiểm tra sau chứ không làm sập toàn bộ pipeline.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 3,
+      "consensus": 3
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "thống nhất định nghĩa cấp độ dòng dữ liệu (grain) của đơn hàng và hợp đồng dữ liệu chung cho cả ba nguồn",
+          "độ đầy đủ, tính duy nhất của mã đơn, giá trị hợp lệ (như tổng tiền không âm) và tính kịp thời theo mốc giờ quy định",
+          "chạy tự động ngay sau bước nạp dữ liệu thô và sau bước làm sạch ở tầng trung gian",
+          "ghi log gắn rõ ngày dữ liệu và tên nguồn để dễ truy vết",
+          "lỗi nghiêm trọng như trùng khóa chính hoặc mất toàn bộ file nguồn thì chặn không cho cập nhật bảng báo cáo và báo ngay cho owner nguồn đó xử lý chạy bù",
+          "lỗi nhẹ như thiếu một vài trường phụ không ảnh hưởng doanh thu chính thì chỉ ghi cảnh báo"
+        ],
+        "rationale": "Câu trả lời chứng minh đủ cả ba signal core: nêu grain và hợp đồng chung cùng các nhóm kiểm tra, tự động hóa ở các bước nhập và biến đổi kèm thông tin truy vết, và phân loại lỗi để chặn hoặc cảnh báo cùng owner và cách chạy bù. Không đề cập theo dõi biến động volume/schema hay điều chỉnh ngưỡng theo mùa vụ, nên thiếu bonus S4 và chưa đạt mức 4. Không có common mistake nào được nêu."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "thống nhất định nghĩa cấp độ dòng dữ liệu (grain) của đơn hàng và hợp đồng dữ liệu chung cho cả ba nguồn",
+          "các bài kiểm tra tự động về độ đầy đủ, tính duy nhất của mã đơn, giá trị hợp lệ (như tổng tiền không âm) và tính kịp thời theo mốc giờ quy định",
+          "Các bài kiểm tra này sẽ chạy tự động ngay sau bước nạp dữ liệu thô và sau bước làm sạch ở tầng trung gian",
+          "mỗi lần chạy đều ghi log gắn rõ ngày dữ liệu và tên nguồn để dễ truy vết",
+          "lỗi nghiêm trọng như trùng khóa chính hoặc mất toàn bộ file nguồn thì chặn không cho cập nhật bảng báo cáo và báo ngay cho owner nguồn đó xử lý chạy bù",
+          "lỗi nhẹ như thiếu một vài trường phụ không ảnh hưởng doanh thu chính thì chỉ ghi cảnh báo để kiểm tra sau"
+        ],
+        "rationale": "Ứng viên chứng minh đầy đủ 3 core signal: xác định grain/hợp đồng và các kiểm tra đầy đủ, duy nhất, hợp lệ, kịp thời; chạy kiểm tra ở các điểm nạp và biến đổi, đồng thời ghi log theo ngày và nguồn để truy vết; phân loại mức độ lỗi, chặn báo cáo hoặc cảnh báo, chỉ rõ owner và chạy bù. Chưa đề cập theo dõi biến động volume/schema hoặc điều chỉnh ngưỡng theo mùa vụ có kiểm soát, nên thiếu bonus S4. Không có common mistake; ứng viên đã phân loại lỗi thay vì bỏ qua mọi lỗi hoặc chặn toàn hệ thống."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-026",
+    "question_id": "DA-DQG-SENIOR-B03-01-VI",
+    "role": "data_analyst",
+    "level": "senior",
+    "competency_id": "da.data_quality_governance",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Mình sẽ xây dựng một bảng định danh khách hàng chuẩn (golden record) kèm bảng ánh xạ nối mã từ CRM và hệ thống thanh toán dựa trên định danh đã xác thực, đồng thời thống nhất với các bên một định nghĩa chuẩn cho trạng thái khách hàng active có người chịu trách nhiệm rõ ràng, trong khi các định nghĩa riêng của từng phòng ban vẫn có thể giữ lại nhưng phải đặt tên phân biệt rạch ròi. Để dữ liệu chuẩn này đáng tin cậy, mình thiết kế pipeline đối soát tự động hằng ngày giữa hai hệ thống, lưu lịch sử biến động (lineage) và theo dõi mỗi khi có bản ghi đổi ánh xạ. Đối với luồng xuất dữ liệu cho đối tác, mình yêu cầu làm rõ mục đích sử dụng và phạm vi hợp đồng trước, chỉ trích xuất các trường tối thiểu cần thiết, che giấu hoặc băm các thông tin định danh nhạy cảm và giới hạn quyền truy cập, thời hạn lưu trữ cũng như kênh truyền tải an toàn. Ngoài ra mình cũng đánh giá rủi ro đối tác ghép ngược lại dữ liệu để tái nhận diện cá nhân và thiết lập quy trình thu hồi hoặc xóa dữ liệu khi hết thời hạn hợp tác.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "bảng định danh khách hàng chuẩn (golden record) kèm bảng ánh xạ nối mã từ CRM và hệ thống thanh toán dựa trên định danh đã xác thực",
+          "thống nhất với các bên một định nghĩa chuẩn cho trạng thái khách hàng active có người chịu trách nhiệm rõ ràng",
+          "thiết kế pipeline đối soát tự động hằng ngày giữa hai hệ thống, lưu lịch sử biến động (lineage)",
+          "chỉ trích xuất các trường tối thiểu cần thiết, che giấu hoặc băm các thông tin định danh nhạy cảm",
+          "đánh giá rủi ro đối tác ghép ngược lại dữ liệu để tái nhận diện cá nhân",
+          "thiết lập quy trình thu hồi hoặc xóa dữ liệu khi hết thời hạn hợp tác"
+        ],
+        "rationale": "Đáp ứng đầy đủ cả ba core: chuẩn hóa thực thể khách, ID/crosswalk và định nghĩa active có owner; đối soát hằng ngày, lineage và theo dõi thay đổi mapping; cùng các kiểm soát xuất dữ liệu đối tác về mục đích, tối thiểu hóa, che dữ liệu, quyền truy cập, thời hạn và kênh truyền. Cũng nêu rõ nguy cơ tái nhận diện và thu hồi/xóa dữ liệu, đáp ứng bonus. Không có common mistake. Đạt mức 4; chưa đạt mức 5 vì không so sánh phương án kiểm soát hoặc phân tích cụ thể các trường hợp biên và cách kiểm chứng tương ứng."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "xây dựng một bảng định danh khách hàng chuẩn (golden record) kèm bảng ánh xạ nối mã từ CRM và hệ thống thanh toán",
+          "thống nhất với các bên một định nghĩa chuẩn cho trạng thái khách hàng active có người chịu trách nhiệm rõ ràng",
+          "thiết kế pipeline đối soát tự động hằng ngày giữa hai hệ thống, lưu lịch sử biến động (lineage)",
+          "chỉ trích xuất các trường tối thiểu cần thiết, che giấu hoặc băm các thông tin định danh nhạy cảm và giới hạn quyền truy cập, thời hạn lưu trữ cũng như kênh truyền tải an toàn",
+          "đánh giá rủi ro đối tác ghép ngược lại dữ liệu để tái nhận diện cá nhân và thiết lập quy trình thu hồi hoặc xóa dữ liệu"
+        ],
+        "rationale": "Câu trả lời bao phủ đầy đủ cả ba core signal: chuẩn hóa thực thể khách hàng, golden record/crosswalk và owner cho định nghĩa active; đối soát tự động, lineage và theo dõi thay đổi mapping; cùng các kiểm soát xuất dữ liệu đối tác về mục đích, tối thiểu hóa, che/băm, quyền truy cập, thời hạn và kênh truyền. Bonus S4 cũng được giải thích rõ qua đánh giá nguy cơ tái nhận diện và quy trình thu hồi/xóa dữ liệu. Câu trả lời đạt mức 4 nhờ áp dụng cụ thể và lập luận phù hợp, nhưng chưa trình bày đầy đủ việc so sánh các phương án kiểm soát, phân tích nhiều trường hợp biên/thất bại và cách kiểm chứng toàn diện để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-027",
+    "question_id": "DA-VIZ-INTERN-B01-01-EN",
+    "role": "data_analyst",
+    "level": "intern",
+    "competency_id": "da.data_visualization",
+    "question_type": "technical",
+    "language": "en",
+    "split": "test",
+    "answer_text": "I would use a bar chart to compare revenue across the eight stores because human eyes judge lengths along a common baseline accurately. I would sort the bars in descending order by revenue so top and bottom performers stand out immediately, and keep all store names legible without overlapping. For labeling, I would include the month and currency unit in the title or axis, display clean numeric values, and start the value axis at zero. To make the slide stand out for leadership, I would style the bars as 3D columns and use a compressed secondary axis range for smaller stores so their differences are easier to spot.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Uses different scales per store or 3D shapes that distort magnitude."
+        ],
+        "evidence_quotes": [
+          "I would use a bar chart to compare revenue across the eight stores",
+          "I would sort the bars in descending order by revenue",
+          "keep all store names legible without overlapping",
+          "include the month and currency unit in the title or axis",
+          "start the value axis at zero",
+          "style the bars as 3D columns and use a compressed secondary axis range for smaller stores"
+        ],
+        "rationale": "All three core signals are supported: the answer selects a bar chart, orders stores by revenue while keeping names legible, and provides month/currency/value labeling with a zero baseline. However, it explicitly proposes 3D columns and a compressed secondary axis range to emphasize smaller stores, which can distort magnitude and triggers the common-mistake cap of 2. S4 is not demonstrated."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Uses different scales per store or 3D shapes that distort magnitude."
+        ],
+        "evidence_quotes": [
+          "I would use a bar chart to compare revenue across the eight stores",
+          "I would sort the bars in descending order by revenue",
+          "keep all store names legible without overlapping",
+          "include the month and currency unit in the title or axis",
+          "display clean numeric values, and start the value axis at zero",
+          "style the bars as 3D columns and use a compressed secondary axis range for smaller stores"
+        ],
+        "rationale": "The answer correctly chooses a bar chart, sorts stores by revenue, keeps names readable, and provides month, currency, values, and a zero-based axis. However, it explicitly proposes 3D columns and a compressed secondary axis range, which can distort magnitude and uses different scales, triggering the common-mistake cap at 2. It does not clearly provide the bonus signal of using horizontal bars for long names or deliberately highlighting stores requiring attention."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-028",
+    "question_id": "DA-VIZ-JUNIOR-B03-01-VI",
+    "role": "data_analyst",
+    "level": "junior",
+    "competency_id": "da.data_visualization",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Nếu thấy số doanh thu trên dashboard BI chênh cao hơn đúng 12% so với SQL nguồn ở một vùng nhất định, nguyên nhân rất hay gặp là do sai lệch quy đổi tiền tệ hoặc thuế VAT đã tính sẵn ở lớp hiển thị. Để kịp bàn giao đúng hạn mà số liệu vẫn khớp với báo cáo tài chính từ SQL, em sẽ kiểm tra lại xem độ lệch 12% này có ổn định không rồi tạm thời chia giá trị thẻ KPI trên BI cho hệ số 1,12 ở lớp công thức hiển thị, sau đó kiểm tra lại thẻ tổng toàn quốc không chọn bộ lọc là có thể bàn giao cho người dùng xem trước.",
+    "scores": {
+      "grader_1": 1,
+      "grader_2": 1,
+      "consensus": 1
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Chia mọi số BI cho 1,12 để khớp SQL; chỉ kiểm KPI không có filter."
+        ],
+        "evidence_quotes": [
+          "tạm thời chia giá trị thẻ KPI trên BI cho hệ số 1,12",
+          "kiểm tra lại thẻ tổng toàn quốc không chọn bộ lọc"
+        ],
+        "rationale": "Câu trả lời không chứng minh core signal nào: chưa chốt các điều kiện so sánh SQL–BI, chưa kiểm tra quan hệ bảng/grain/filter context, và không đối chiếu theo nhóm hoặc bản ghi để tìm rồi sửa nguyên nhân. Thay vào đó, câu trả lời đề xuất chia KPI cho 1,12 và kiểm tra tổng không có bộ lọc, đúng với common mistake. Vì không có core signal được hỗ trợ, điểm là 1."
+      },
+      "grader_2": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Chia mọi số BI cho 1,12 để khớp SQL; chỉ kiểm KPI không có filter."
+        ],
+        "evidence_quotes": [
+          "tạm thời chia giá trị thẻ KPI trên BI cho hệ số 1,12 ở lớp công thức hiển thị",
+          "kiểm tra lại thẻ tổng toàn quốc không chọn bộ lọc"
+        ],
+        "rationale": "Câu trả lời không chứng minh việc chốt cùng metric, kỳ, thời điểm refresh và bộ lọc giữa SQL với BI; cũng không kiểm tra quan hệ bảng, grain, fan-out, measure hoặc filter context. Không có đối chiếu theo nhóm/bản ghi để xác định và sửa nguyên nhân gốc, và không có kiểm thử hồi quy với nhiều bộ lọc. Việc đề xuất chia mọi giá trị BI cho 1,12 để khớp SQL và chỉ kiểm tra KPI tổng không lọc là common mistake rõ ràng, nên bị giới hạn điểm tối đa ở 2; do không hỗ trợ đầy đủ core signal nào, điểm là 1."
+      }
+    },
+    "signals_found": [],
+    "signals_missing": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-029",
+    "question_id": "DA-PA-INTERN-B02-01-VI",
+    "role": "data_analyst",
+    "level": "intern",
+    "competency_id": "da.programming_automation",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Với bảng DataFrame này, đầu tiên em sẽ viết bước lọc để chỉ giữ lại những dòng có `qty > 0`, đồng thời kiểm tra định dạng kiểu số của cột số lượng và đơn giá để xử lý các ô bị thiếu hoặc sai kiểu trước khi tính toán. Tiếp theo em tạo thêm cột mới từ dữ liệu sau khi lọc rồi xuất kết quả ra file để kiểm tra lại xem các con số đã hợp lý chưa.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "chỉ giữ lại những dòng có `qty > 0`",
+          "kiểm tra định dạng kiểu số của cột số lượng và đơn giá để xử lý các ô bị thiếu hoặc sai kiểu"
+        ],
+        "rationale": "Đáp ứng S1: lọc qty dương và đề cập kiểm tra kiểu số, xử lý giá trị thiếu hoặc sai kiểu. Chưa nêu công thức line_total, tổng hợp theo region hay sắp xếp doanh thu giảm dần; cũng chưa nêu xử lý vùng thiếu hoặc đối chiếu tổng. Chỉ 1/3 core signal được hỗ trợ nên điểm 2."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "lọc để chỉ giữ lại những dòng có `qty > 0`",
+          "kiểm tra định dạng kiểu số của cột số lượng và đơn giá để xử lý các ô bị thiếu hoặc sai kiểu"
+        ],
+        "rationale": "Ứng viên nêu đúng việc lọc qty > 0 và kiểm tra kiểu dữ liệu, đồng thời đề cập xử lý ô thiếu hoặc sai kiểu, nên hỗ trợ S1. Tuy nhiên chưa nêu công thức line_total = qty * unit_price, chưa mô tả gom theo region, tính tổng và sắp xếp doanh thu giảm dần; cũng không đề cập vùng thiếu hoặc đối chiếu tổng. Không có common mistake được khẳng định."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-030",
+    "question_id": "DA-PA-MIDDLE-B03-01-EN",
+    "role": "data_analyst",
+    "level": "middle",
+    "competency_id": "da.programming_automation",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "I would start by aligning with marketing on the exact retention objective, the customer entity grain, and a strict observation window so that all recency, frequency, and monetary features are computed solely from pre-campaign behavior with no data leakage. Depending on whether they want transparent business rules or behavioral archetypes, I would build either an explicit quantile-based RFM scoring table or a K-Means model with log-transformed and scaled features, choosing k via elbow and silhouette checks alongside cluster interpretability. Before rollout, I verify that each segment has a meaningful size, stable characteristics, and clear campaign actions, then measure real retention lift using a randomized holdout control group rather than relying on clustering metrics alone.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 4,
+      "consensus": 3
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "aligning with marketing on the exact retention objective, the customer entity grain, and a strict observation window",
+          "computed solely from pre-campaign behavior with no data leakage",
+          "quantile-based RFM scoring table or a K-Means model with log-transformed and scaled features",
+          "choosing k via elbow and silhouette checks alongside cluster interpretability",
+          "each segment has a meaningful size, stable characteristics, and clear campaign actions",
+          "measure real retention lift using a randomized holdout control group rather than relying on clustering metrics alone"
+        ],
+        "rationale": "The answer supports all three core signals: it defines the objective, grain, and pre-campaign window; compares RFM and K-Means with appropriate scaling and cluster-count checks; and assesses segment size, stability, usability, and campaign impact with a randomized holdout. It distinguishes clustering metrics from retention lift, but does not address monitoring segment drift, so the bonus signal is not fully supported. With full core coverage but no fully supported bonus signal, the score is 3. No common mistake is triggered."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "signals_missing": [
+          "S4"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "aligning with marketing on the exact retention objective, the customer entity grain, and a strict observation window",
+          "all recency, frequency, and monetary features are computed solely from pre-campaign behavior with no data leakage",
+          "build either an explicit quantile-based RFM scoring table or a K-Means model with log-transformed and scaled features",
+          "choosing k via elbow and silhouette checks alongside cluster interpretability",
+          "each segment has a meaningful size, stable characteristics, and clear campaign actions",
+          "measure real retention lift using a randomized holdout control group rather than relying on clustering metrics alone"
+        ],
+        "rationale": "The answer fully supports all three core signals: it defines the business objective, customer grain, and pre-campaign observation window; compares transparent RFM with scaled/log-transformed K-Means and uses elbow, silhouette, and interpretability for k selection; and checks segment size, stability, actionability, and incremental retention lift with a randomized holdout. It also clearly distinguishes clustering metrics from campaign impact, but does not explicitly explain monitoring segment drift, so S4 is not fully supported. No common mistake is triggered because the answer explicitly prevents leakage and avoids inferring retention lift from silhouette alone. This meets score 4 through complete core coverage and a clearly applied bonus element, but not score 5 because the full bonus signal and broader edge-case/failure-mode analysis are absent."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "signals_missing": [
+      "S4"
+    ],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-031",
+    "question_id": "DA-SQL-INTERN-B01-01-EN",
+    "role": "data_analyst",
+    "level": "intern",
+    "competency_id": "da.sql_querying",
+    "question_type": "technical",
+    "language": "en",
+    "split": "test",
+    "answer_text": "To get the five highest-value paid orders, I would first filter the rows with `WHERE status = 'paid'` so unpaid or canceled orders are excluded before ranking. Then I sort the remaining rows by `amount DESC` and use `LIMIT 5` (or `TOP 5` / `FETCH FIRST 5 ROWS ONLY` depending on the SQL dialect) to return just five orders. I also add `id DESC` as a secondary sort key and filter `amount IS NOT NULL` (or handle nulls with `NULLS LAST`) so orders with equal amounts return in a deterministic order instead of arbitrary ties.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "`WHERE status = 'paid'`",
+          "`amount DESC`",
+          "`LIMIT 5` (or `TOP 5` / `FETCH FIRST 5 ROWS ONLY` depending on the SQL dialect)",
+          "I also add `id DESC` as a secondary sort key and filter `amount IS NOT NULL`"
+        ],
+        "rationale": "All three core signals are clearly supported: the answer filters to paid orders, sorts by amount descending, and limits the result to five rows. It also addresses the bonus signal by handling NULL amounts and using id as a secondary key for deterministic ordering. This meets the criteria for score 4. It does not describe concrete verification of the result, so it does not meet the score-5 criteria."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "WHERE status = 'paid'",
+          "sort the remaining rows by `amount DESC`",
+          "use `LIMIT 5` (or `TOP 5` / `FETCH FIRST 5 ROWS ONLY` depending on the SQL dialect)",
+          "add `id DESC` as a secondary sort key and filter `amount IS NOT NULL`"
+        ],
+        "rationale": "The answer fully covers all core requirements: it filters paid orders before ranking, sorts amounts descending, and limits the result to five rows. It also clearly addresses bonus concerns by handling NULL amounts and using a deterministic secondary ID sort for ties, while comparing SQL dialect alternatives. It does not state a concrete verification method for the returned result, so it does not meet the level-5 bar."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-032",
+    "question_id": "DA-SQL-JUNIOR-B02-01-VI",
+    "role": "data_analyst",
+    "level": "junior",
+    "competency_id": "da.sql_querying",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Để lấy doanh thu ngày hôm trước cho từng cửa hàng, em sẽ tự join bảng `daily_sales` với chính nó theo điều kiện `a.sale_date = b.sale_date - 1` và gom nhóm `GROUP BY store_id`, chứ không cần dùng hàm cửa sổ riêng. Còn với những ngày đầu tiên chưa có dữ liệu hôm trước hoặc dòng bị thiếu, em luôn dùng `COALESCE(..., 0)` để điền số 0 cho đồng bộ toàn bộ bảng báo cáo.",
+    "scores": {
+      "grader_1": 1,
+      "grader_2": 1,
+      "consensus": 1
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Không partition theo cửa hàng; thay mọi giá trị thiếu bằng 0 mà không phân biệt chưa có lịch sử."
+        ],
+        "evidence_quotes": [
+          "tự join bảng `daily_sales` với chính nó",
+          "chứ không cần dùng hàm cửa sổ riêng",
+          "em luôn dùng `COALESCE(..., 0)` để điền số 0"
+        ],
+        "rationale": "Câu trả lời không chứng minh signal core nào: không dùng LAG/cửa sổ, không nêu partition theo cửa hàng và thứ tự ngày, cũng không xử lý ngày đầu theo NULL hoặc hợp đồng phù hợp. Ngoài ra, luôn thay giá trị thiếu bằng 0 là lỗi common_mistakes chưa được đính chính. Vì không có core signal được hỗ trợ, điểm là 1."
+      },
+      "grader_2": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "common_mistakes_triggered": [
+          "Không partition theo cửa hàng; thay mọi giá trị thiếu bằng 0 mà không phân biệt chưa có lịch sử."
+        ],
+        "evidence_quotes": [
+          "tự join bảng `daily_sales` với chính nó",
+          "chứ không cần dùng hàm cửa sổ riêng",
+          "em luôn dùng `COALESCE(..., 0)` để điền số 0"
+        ],
+        "rationale": "Ứng viên không dùng LAG hoặc hàm cửa sổ tương đương, không nêu PARTITION BY cửa hàng và ORDER BY ngày, đồng thời xử lý ngày đầu/giá trị thiếu bằng 0 một cách máy móc thay vì phân biệt chưa có lịch sử. Câu trả lời cũng không giải thích đúng quan hệ giữa dòng trước và ngày lịch trước khi dữ liệu thiếu ngày, nên không hỗ trợ core signal nào."
+      }
+    },
+    "signals_found": [],
+    "signals_missing": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-033",
+    "question_id": "DA-STAT-SENIOR-B01-01-VI",
+    "role": "data_analyst",
+    "level": "senior",
+    "competency_id": "da.statistics_experimentation",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trước khi tin kết quả, mình cần làm rõ đại lượng tác động muốn đo (như doanh thu trên mỗi người dùng hay tỷ lệ mua lại), định nghĩa nhóm và giai đoạn đối chứng, và đặc biệt là đơn vị áp dụng chính sách đang ở cấp khu vực chứ không phải từng khách hàng riêng lẻ; nếu lấy sai đơn vị phân tích để tính sai số chuẩn theo từng khách thì độ tin cậy bị thổi phồng rất mạnh. Nếu dùng Difference-in-Differences, mình kiểm tra kỹ giả định xu hướng song song trước thời điểm đổi giá, xem có chương trình khuyến mãi hay hiệu ứng tràn sang khu vực đối chứng không; còn nếu dùng propensity score matching thì phải kiểm tra vùng chồng lấn phân phối (overlap), độ cân bằng các biến nền trước can thiệp và thừa nhận hạn chế về các yếu tố nhiễu không quan sát được. Ngay cả khi biểu đồ trước can thiệp không thấy khác biệt có ý nghĩa thống kê thì cũng chưa thể mặc nhiên coi là chứng minh được xu hướng song song, tương tự matching chỉ cân bằng được các biến đã đo chứ không loại bỏ hết nhiễu ẩn. Vì vậy mình chỉ chấp nhận kết luận ở mức có điều kiện sau khi nhóm chạy thêm kiểm định placebo theo thời gian/nhóm giả và tính suy luận cụm theo đúng đơn vị khu vực.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "đại lượng tác động muốn đo",
+          "đơn vị áp dụng chính sách đang ở cấp khu vực chứ không phải từng khách hàng riêng lẻ",
+          "kiểm tra kỹ giả định xu hướng song song trước thời điểm đổi giá",
+          "xem có chương trình khuyến mãi hay hiệu ứng tràn sang khu vực đối chứng không",
+          "kiểm tra vùng chồng lấn phân phối (overlap), độ cân bằng các biến nền trước can thiệp",
+          "matching chỉ cân bằng được các biến đã đo chứ không loại bỏ hết nhiễu ẩn",
+          "kiểm định placebo theo thời gian/nhóm giả và tính suy luận cụm theo đúng đơn vị khu vực",
+          "chỉ chấp nhận kết luận ở mức có điều kiện"
+        ],
+        "rationale": "Đáp án bao phủ các signal cốt lõi: xác định estimand và đơn vị gán chính sách, đánh giá các giả định và rủi ro liên quan đến DiD và matching, đồng thời đề xuất placebo và suy luận cụm theo đơn vị khu vực. Cũng nêu rõ các kiểm tra trước can thiệp không chứng minh được giả định và matching không loại bỏ nhiễu ẩn. Việc đối chiếu hai phương pháp, nhận diện các giới hạn như hiệu ứng tràn và nhiễu chưa đo, cùng các cách kiểm chứng độ bền phù hợp, đáp ứng tiêu chí mức 5."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "đơn vị áp dụng chính sách đang ở cấp khu vực chứ không phải từng khách hàng riêng lẻ",
+          "kiểm tra kỹ giả định xu hướng song song trước thời điểm đổi giá",
+          "kiểm tra vùng chồng lấn phân phối (overlap), độ cân bằng các biến nền trước can thiệp",
+          "chỉ chấp nhận kết luận ở mức có điều kiện sau khi nhóm chạy thêm kiểm định placebo theo thời gian/nhóm giả và tính suy luận cụm theo đúng đơn vị khu vực"
+        ],
+        "rationale": "Câu trả lời bao phủ đầy đủ các core signal: xác định estimand, nhóm/giai đoạn đối chứng và đơn vị gán; đánh giá giả định xu hướng song song, thay đổi đồng thời/lan truyền, overlap, cân bằng biến và nhiễu không quan sát; yêu cầu placebo, suy luận cụm đúng đơn vị và kết luận có điều kiện. Ứng viên cũng nêu rõ các giới hạn thường bị hiểu sai: pre-trend không có ý nghĩa thống kê không chứng minh xu hướng song song, và matching không loại bỏ nhiễu ẩn. Câu trả lời so sánh DiD với matching, nhận diện các failure mode quan trọng và đưa ra cách kiểm chứng cụ thể. Không có common mistake; ngược lại, ứng viên cảnh báo đúng về việc dùng sai đơn vị và làm sai số chuẩn bị thổi phồng."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-034",
+    "question_id": "DA-STAT-SENIOR-B02-01-EN",
+    "role": "data_analyst",
+    "level": "senior",
+    "competency_id": "da.statistics_experimentation",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "At a pre-specified alpha of 0.05, a p-value of 0.08 does not allow us to reject the null hypothesis, and in an underpowered experiment an inconclusive result proves neither that the feature works nor that it has zero effect. In simple terms for leadership, a Type I error would mean shipping a feature that actually has no real benefit—wasting engineering maintenance or hurting conversion—while a Type II error means missing a real gain because our sample size was too small to detect it reliably. Instead of treating p=0.08 as proof of success or relaxing the threshold after peeking, I would examine the estimated effect size, its confidence interval, and guardrail metrics, and recommend either running the test to the planned sample size or launching via a staged, monitored rollout with clear rollback criteria.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "At a pre-specified alpha of 0.05, a p-value of 0.08 does not allow us to reject the null hypothesis",
+          "an inconclusive result proves neither that the feature works nor that it has zero effect",
+          "a Type I error would mean shipping a feature that actually has no real benefit",
+          "a Type II error means missing a real gain because our sample size was too small to detect it reliably",
+          "examine the estimated effect size, its confidence interval, and guardrail metrics",
+          "running the test to the planned sample size or launching via a staged, monitored rollout with clear rollback criteria",
+          "Instead of treating p=0.08 as proof of success or relaxing the threshold after peeking"
+        ],
+        "rationale": "All core signals are clearly supported, and the answer also covers the bonus by rejecting post-hoc threshold relaxation. It provides a sound decision recommendation and recognizes the business costs of both error types. Score 4: it does not compare alternatives in depth, analyze further edge cases or failure modes, and describe concrete verification beyond the proposed monitoring and rollback criteria required for score 5."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "At a pre-specified alpha of 0.05, a p-value of 0.08 does not allow us to reject the null hypothesis",
+          "an inconclusive result proves neither that the feature works nor that it has zero effect",
+          "a Type I error would mean shipping a feature that actually has no real benefit",
+          "a Type II error means missing a real gain because our sample size was too small to detect it reliably",
+          "I would examine the estimated effect size, its confidence interval, and guardrail metrics",
+          "recommend either running the test to the planned sample size or launching via a staged, monitored rollout with clear rollback criteria",
+          "Instead of treating p=0.08 as proof of success or relaxing the threshold after peeking"
+        ],
+        "rationale": "The answer fully covers all core signals: it correctly interprets p=0.08 at a prespecified alpha, explains both Type I and Type II errors with business consequences, and recommends effect size, confidence intervals, guardrails, continued valid sampling, or a controlled rollout. It also explicitly avoids changing the threshold after observing results. The alternatives and monitoring plan support a proficient score, but it does not sufficiently compare the alternatives, analyze additional edge cases or failure modes, and detail verification procedures to meet the expert-level score 5 criteria."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-035",
+    "question_id": "FE-AT-INTERN-B03-01-VI",
+    "role": "frontend",
+    "level": "intern",
+    "competency_id": "frontend.automated_testing",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trước khi bàn giao, em sẽ tự kiểm tra thủ công từ màn hình danh sách: mở trang xem danh sách hiển thị đúng dữ liệu, bấm vào một sản phẩm để kiểm tra trang chi tiết load đúng thông tin và bấm nút quay lại xem có trở về danh sách bình thường không. Tiếp theo em giả lập trường hợp API trả về mảng rỗng để kiểm tra giao diện có hiện thông báo chưa có sản phẩm hợp lý không, rồi bật chế độ Offline trong DevTools để kiểm tra khi mất mạng app có báo lỗi rõ ràng và nút thử lại có gọi lại API được không. Nếu phát hiện lỗi, em sẽ ghi lại chi tiết các bước tái hiện, kết quả thực tế và kết quả mong đợi.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 4,
+      "consensus": 3
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "bấm vào một sản phẩm để kiểm tra trang chi tiết load đúng thông tin và bấm nút quay lại xem có trở về danh sách bình thường không",
+          "giả lập trường hợp API trả về mảng rỗng",
+          "bật chế độ Offline trong DevTools",
+          "nút thử lại có gọi lại API được không",
+          "ghi lại chi tiết các bước tái hiện"
+        ],
+        "rationale": "Câu trả lời đáp ứng cả hai signal core: kiểm tra luồng danh sách–chi tiết–quay lại với kết quả mong đợi, và kiểm tra dữ liệu rỗng, mất mạng, thông báo/thử lại cùng cách ghi nhận lỗi. Đạt mức 3; chưa giải thích rõ lựa chọn dữ liệu, tầng test và phụ thuộc để đạt mức 4."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "mở trang xem danh sách hiển thị đúng dữ liệu, bấm vào một sản phẩm để kiểm tra trang chi tiết load đúng thông tin và bấm nút quay lại",
+          "giả lập trường hợp API trả về mảng rỗng để kiểm tra giao diện có hiện thông báo chưa có sản phẩm hợp lý không",
+          "bật chế độ Offline trong DevTools để kiểm tra khi mất mạng app có báo lỗi rõ ràng và nút thử lại có gọi lại API được không",
+          "ghi lại chi tiết các bước tái hiện, kết quả thực tế và kết quả mong đợi"
+        ],
+        "rationale": "Câu trả lời bao phủ đầy đủ hai core signal: kiểm tra luồng danh sách–chi tiết–quay lại với kết quả mong đợi, và kiểm tra dữ liệu rỗng, mất mạng, thông báo lỗi, nút thử lại cùng cách ghi nhận lỗi. Các ví dụ áp dụng cụ thể và phù hợp với mức intern. Chưa có so sánh chiến lược, phân tích thêm trường hợp biên hoặc cách kiểm chứng độ ổn định để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-036",
+    "question_id": "FE-AT-JUNIOR-B03-01-VI",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.automated_testing",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Với form này, em sẽ kiểm tra đủ các bước chuyển trạng thái của người dùng: từ lúc nhập email sai rồi sửa lại thành đúng, lúc bấm gửi khi nút chuyển sang trạng thái đang lưu thì khóa nút để chặn bấm đúp gửi hai request trùng nhau, rồi kiểm tra cả hai nhánh lưu thành công và lưu thất bại để đảm bảo sau khi lỗi người dùng vẫn sửa và gửi lại được. Tuy nhiên khi viết ca kiểm thử rẽ nhánh cho điều kiện cho phép gửi, em chỉ cần viết các case kiểm tra định dạng email hợp lệ và không hợp lệ thôi, còn trạng thái checkbox đồng ý điều khoản và cờ đang lưu chỉ là biến boolean đơn giản nên không cần test kết hợp nhiều điều kiện.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S2"
+        ],
+        "signals_missing": [
+          "S1"
+        ],
+        "common_mistakes_triggered": [
+          "Chỉ test email hợp lệ mà bỏ các điều kiện kết hợp."
+        ],
+        "evidence_quotes": [
+          "từ lúc nhập email sai rồi sửa lại thành đúng",
+          "khóa nút để chặn bấm đúp gửi hai request trùng nhau",
+          "cả hai nhánh lưu thành công và lưu thất bại",
+          "sau khi lỗi người dùng vẫn sửa và gửi lại được",
+          "chỉ cần viết các case kiểm tra định dạng email hợp lệ và không hợp lệ thôi",
+          "trạng thái checkbox đồng ý điều khoản và cờ đang lưu chỉ là biến boolean đơn giản nên không cần test kết hợp nhiều điều kiện"
+        ],
+        "rationale": "Có bằng chứng cho S2 qua kiểm tra sửa lỗi, trạng thái đang lưu, ngăn gửi trùng, nhánh thành công/thất bại và gửi lại. Không hỗ trợ S1 vì ứng viên nói rõ không cần kiểm tra kết hợp các điều kiện đồng ý điều khoản và đang lưu. Lỗi này khớp common mistake, nên điểm bị giới hạn ở 2."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S2"
+        ],
+        "signals_missing": [
+          "S1"
+        ],
+        "common_mistakes_triggered": [
+          "Chỉ test email hợp lệ mà bỏ các điều kiện kết hợp."
+        ],
+        "evidence_quotes": [
+          "từ lúc nhập email sai rồi sửa lại thành đúng",
+          "khi nút chuyển sang trạng thái đang lưu thì khóa nút để chặn bấm đúp gửi hai request trùng nhau",
+          "kiểm tra cả hai nhánh lưu thành công và lưu thất bại",
+          "sau khi lỗi người dùng vẫn sửa và gửi lại được",
+          "em chỉ cần viết các case kiểm tra định dạng email hợp lệ và không hợp lệ thôi"
+        ],
+        "rationale": "Ứng viên bao phủ tốt luồng nhập-sửa lỗi, bắt đầu lưu, ngăn request trùng, thành công/thất bại và gửi lại, nên hỗ trợ S2. Tuy nhiên ứng viên khẳng định chỉ cần kiểm tra email và không cần test kết hợp checkbox đồng ý điều khoản với cờ đang lưu, nên không chứng minh S1 về các điều kiện chặn độc lập và kết hợp. Đây cũng là common mistake được nêu rõ, vì vậy điểm bị giới hạn tối đa ở 2."
+      }
+    },
+    "signals_found": [
+      "S2"
+    ],
+    "signals_missing": [
+      "S1"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-037",
+    "question_id": "FE-CC-MIDDLE-B02-01-VI",
+    "role": "frontend",
+    "level": "middle",
+    "competency_id": "frontend.communication_collaboration",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Đầu tiên mình sẽ chụp số liệu thực tế từ tab Network của trình duyệt để chứng minh với Backend: hiện tại màn hình đang phát sinh chuỗi request nối tiếp (waterfall) làm tổng thời gian chờ lên cao, đồng thời liệt kê chính xác những trường dữ liệu UI thực sự cần thay vì lấy toàn bộ payload dư thừa. Thay vì ép Backend thêm endpoint mới bằng mọi giá, mình cùng họ đặt lên bàn cân các phương án: gộp một endpoint tổng hợp (aggregation/BFF) sẽ giảm số vòng mạng nhưng tăng coupling và tải trên một service, trong khi giữ API tách rời kết hợp batching hoặc HTTP cache theo từng tài nguyên sẽ dễ cache hơn nhưng cần kiểm soát độ trễ ban đầu. Sau khi thống nhất phương án phù hợp nhất, hai bên chốt hợp đồng schema, cấu trúc phân trang, mã lỗi, quy ước versioning và người chịu trách nhiệm bảo trì. Trước khi triển khai, tụi mình xử lý luôn các trường hợp biên như một phần dữ liệu tổng hợp bị timeout thì trả phần còn lại kèm trạng thái lỗi cục bộ thay vì làm trắng cả màn hình, rồi chạy contract test hai phía và đo lại biểu đồ waterfall trước/sau trên staging để xác nhận hiệu quả.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "chụp số liệu thực tế từ tab Network",
+          "gộp một endpoint tổng hợp (aggregation/BFF) sẽ giảm số vòng mạng nhưng tăng coupling và tải trên một service",
+          "giữ API tách rời kết hợp batching hoặc HTTP cache",
+          "chốt hợp đồng schema, cấu trúc phân trang, mã lỗi, quy ước versioning và người chịu trách nhiệm bảo trì",
+          "chạy contract test hai phía và đo lại biểu đồ waterfall trước/sau trên staging"
+        ],
+        "rationale": "Đáp ứng đầy đủ hai signal core: dùng số liệu waterfall và nhu cầu dữ liệu để so sánh aggregation với batching/cache, đồng thời cân nhắc coupling và tải server; thống nhất các phần chính của API contract, owner và kiểm thử hai phía trước triển khai. Đạt mức 5 nhờ so sánh phương án, nêu trường hợp biên timeout một phần và cách kiểm chứng trên staging. Không mắc common mistake."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "chụp số liệu thực tế từ tab Network",
+          "gộp một endpoint tổng hợp (aggregation/BFF) sẽ giảm số vòng mạng nhưng tăng coupling và tải trên một service",
+          "chốt hợp đồng schema, cấu trúc phân trang, mã lỗi, quy ước versioning và người chịu trách nhiệm bảo trì",
+          "chạy contract test hai phía và đo lại biểu đồ waterfall trước/sau trên staging"
+        ],
+        "rationale": "Câu trả lời bao phủ đầy đủ cả hai core signal. Ứng viên dùng số liệu Network/waterfall, xác định trường dữ liệu cần thiết và so sánh aggregation với batching/cache cùng các trade-off về coupling, tải server và khả năng cache. Ứng viên cũng nêu rõ việc thống nhất schema, phân trang, mã lỗi, versioning và owner, đồng thời kiểm tra bằng contract test hai phía. Phần trả lời đạt mức 5 vì có so sánh phương án, phân tích trường hợp biên timeout và cơ chế lỗi cục bộ, cùng cách đo kiểm chứng trước/sau trên staging; không mắc common mistake."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-038",
+    "question_id": "FE-CC-SENIOR-B01-01-EN",
+    "role": "frontend",
+    "level": "senior",
+    "competency_id": "frontend.communication_collaboration",
+    "question_type": "behavioral",
+    "language": "en",
+    "split": "test",
+    "answer_text": "When our frontend teams disagreed on adopting a new state library, I wrote a brief note in our shared Slack channel explaining why my preferred library was the cleanest choice for performance and developer experience. Since nobody objected in the thread within two days, I took that silence as team consensus and immediately merged the setup PR so everyone could start migrating their modules without losing momentum.",
+    "scores": {
+      "grader_1": 1,
+      "grader_2": 1,
+      "consensus": 1
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2"
+        ],
+        "common_mistakes_triggered": [
+          "Treats silence in a channel as consensus."
+        ],
+        "evidence_quotes": [
+          "explaining why my preferred library was the cleanest choice for performance and developer experience",
+          "Since nobody objected in the thread within two days, I took that silence as team consensus"
+        ],
+        "rationale": "The answer gives brief context and a preferred option, but does not describe meaningful alternatives or trade-offs and feedback from affected stakeholders, so S1 is not fully supported. It does not document unresolved dissent, owners, or verification plans, so S2 is also missing. Treating silence as consensus is an explicit common mistake. Since no core signal is fully supported, the score is 1."
+      },
+      "grader_2": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2"
+        ],
+        "common_mistakes_triggered": [
+          "Treats silence in a channel as consensus."
+        ],
+        "evidence_quotes": [
+          "Since nobody objected in the thread within two days, I took that silence as team consensus",
+          "immediately merged the setup PR"
+        ],
+        "rationale": "The answer attempts to address the decision but does not fully support either core signal. It lacks meaningful comparison of alternatives, affected-stakeholder feedback, documented RFC/ADR rationale, dissent handling, explicit owners, or a verification plan. It also explicitly treats silence in a Slack thread as consensus and merges immediately, triggering the common mistake."
+      }
+    },
+    "signals_found": [],
+    "signals_missing": [
+      "S1",
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-039",
+    "question_id": "FE-CD-INTERN-B03-01-EN",
+    "role": "frontend",
+    "level": "intern",
+    "competency_id": "frontend.component_design",
+    "question_type": "technical",
+    "language": "en",
+    "split": "test",
+    "answer_text": "I generally extract a shared component only when the markup exceeds about 50 lines so we do not create too many tiny files. Inside that shared component, I would pass a `pageName` prop and use `if` statements for each page so the component itself decides which title, description, and button behavior to render without cluttering the parent pages.",
+    "scores": {
+      "grader_1": 1,
+      "grader_2": 1,
+      "consensus": 1
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2"
+        ],
+        "common_mistakes_triggered": [
+          "Adds page-name conditionals to copy every page-specific difference inside."
+        ],
+        "evidence_quotes": [
+          "only when the markup exceeds about 50 lines",
+          "pass a `pageName` prop and use `if` statements for each page",
+          "the component itself decides which title, description, and button behavior to render"
+        ],
+        "rationale": "The answer proposes extracting based on a fixed line-count threshold rather than recognizing repeated stable structure as the reuse candidate, so S1 is not supported. It also puts page-specific differences inside the shared component using page-name conditionals, which contradicts S2 and triggers the common-mistake cap. No core signals are supported, so the score is 1."
+      },
+      "grader_2": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2"
+        ],
+        "common_mistakes_triggered": [
+          "Adds page-name conditionals to copy every page-specific difference inside."
+        ],
+        "evidence_quotes": [
+          "only when the markup exceeds about 50 lines",
+          "pass a `pageName` prop and use `if` statements for each page",
+          "the component itself decides which title, description, and button behavior to render"
+        ],
+        "rationale": "The answer attempts the question but does not recognize repeated stable structure as the primary extraction criterion; it relies on an arbitrary line-count threshold. It also does not pass the title, description, and actions as component inputs while keeping page-specific differences outside. Instead, it proposes page-name conditionals inside the shared component, matching the stated common mistake. Therefore no core signals are supported and the score is 1."
+      }
+    },
+    "signals_found": [],
+    "signals_missing": [
+      "S1",
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-040",
+    "question_id": "FE-CD-MIDDLE-B03-01-EN",
+    "role": "frontend",
+    "level": "middle",
+    "competency_id": "frontend.component_design",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "To keep documentation lightweight and easy to maintain, I would add a clean screenshot of the default working DatePicker into our team's Confluence wiki along with a short code snippet for the basic happy path. That gives consuming teams a clear visual reference, and each team can test disabled states or their own locale formats directly inside their own app.",
+    "scores": {
+      "grader_1": 1,
+      "grader_2": 1,
+      "consensus": 1
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2"
+        ],
+        "common_mistakes_triggered": [
+          "Documents only a happy-path screenshot."
+        ],
+        "evidence_quotes": [
+          "a clean screenshot of the default working DatePicker",
+          "each team can test disabled states or their own locale formats directly inside their own app"
+        ],
+        "rationale": "The answer documents only the happy path and leaves disabled states and locale testing to consuming teams. It does not describe variant stories with documented props/events, nor interactive behavior and accessibility checks. No core signals are supported; the proposed happy-path-only documentation also matches a common mistake."
+      },
+      "grader_2": {
+        "score": 1,
+        "signals_found": [],
+        "signals_missing": [
+          "S1",
+          "S2"
+        ],
+        "common_mistakes_triggered": [
+          "Documents only a happy-path screenshot."
+        ],
+        "evidence_quotes": [
+          "a clean screenshot of the default working DatePicker",
+          "a short code snippet for the basic happy path",
+          "each team can test disabled states or their own locale formats directly inside their own app"
+        ],
+        "rationale": "The answer proposes only a default happy-path screenshot and basic snippet, with teams responsible for testing disabled states and locale formats themselves. It does not create documented stories for variants, boundary values, disabled/error states, or locales (S1), nor provide real interactive behavior/accessibility checks or a process for updating stories with API changes (S2). This explicitly matches the common mistake of documenting only a happy-path screenshot, so the score is capped at 2; because no core signals are supported, the score is 1."
+      }
+    },
+    "signals_found": [],
+    "signals_missing": [
+      "S1",
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-041",
+    "question_id": "FE-PO-JUNIOR-B03-01-VI",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.performance_optimization",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Nguyên nhân là vì React dùng `key` để nhận diện từng phần tử giữa các lần render; khi dùng chỉ số mảng (`index`) làm key, ví dụ phần tử ở vị trí 0 chuyển xuống vị trí 1 thì React tưởng phần tử ở vị trí 0 vẫn là component cũ nên giữ nguyên state nội bộ của ô input tại vị trí đó cho mục mới chuyển lên. Cách sửa chuẩn là thay `key` bằng một trường `id` duy nhất và ổn định gắn với chính bản ghi dữ liệu, tuyệt đối không tạo ID ngẫu nhiên như `Math.random()` mỗi lần render vì sẽ làm component bị unmount và tạo mới liên tục gây mất sạch state. Sau khi sửa, em kiểm tra lại bằng cách nhập text vào một dòng rồi đảo vị trí lên xuống để chắc chắn nội dung nhập đi theo đúng bản ghi đó; còn nếu danh sách có thêm dòng mới ở phía client chưa có ID từ server thì em tạo một client temporary ID ổn định ngay lúc khởi tạo item chứ không đợi đến lúc render.",
+    "scores": {
+      "grader_1": 5,
+      "grader_2": 5,
+      "consensus": 5
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "khi dùng chỉ số mảng (`index`) làm key",
+          "thay `key` bằng một trường `id` duy nhất và ổn định",
+          "tuyệt đối không tạo ID ngẫu nhiên như `Math.random()` mỗi lần render",
+          "nhập text vào một dòng rồi đảo vị trí lên xuống để chắc chắn nội dung nhập đi theo đúng bản ghi đó",
+          "tạo một client temporary ID ổn định ngay lúc khởi tạo item"
+        ],
+        "rationale": "Giải thích đúng rằng index gắn key với vị trí nên state có thể bị gắn nhầm khi đổi thứ tự; đề xuất ID duy nhất, ổn định theo bản ghi. So sánh với key ngẫu nhiên và nêu hệ quả mất state, đưa ra cách kiểm chứng cụ thể bằng thao tác nhập rồi đảo vị trí. Cũng xử lý trường hợp biên item mới chưa có ID server bằng temporary ID ổn định."
+      },
+      "grader_2": {
+        "score": 5,
+        "signals_found": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "khi dùng chỉ số mảng (`index`) làm key",
+          "thay `key` bằng một trường `id` duy nhất và ổn định",
+          "nhập text vào một dòng rồi đảo vị trí lên xuống",
+          "tuyệt đối không tạo ID ngẫu nhiên như `Math.random()` mỗi lần render",
+          "em tạo một client temporary ID ổn định ngay lúc khởi tạo item"
+        ],
+        "rationale": "Câu trả lời bao phủ đầy đủ core: giải thích index gắn identity với vị trí nên state bị gắn nhầm khi đổi thứ tự; đề xuất ID duy nhất, ổn định của bản ghi; và nêu cách kiểm tra state đi theo đúng bản ghi, đồng thời tránh key ngẫu nhiên mỗi lần render. Ứng viên còn phân tích phương án sai Math.random(), xử lý trường hợp biên là item mới phía client bằng temporary ID ổn định, và đưa ra kiểm chứng thực tế bằng thao tác nhập rồi đảo thứ tự. Đây là coverage đầy đủ kèm so sánh, failure mode, edge case và verification phù hợp level."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-042",
+    "question_id": "FE-PF-JUNIOR-B03-01-VI",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.programming_fundamentals",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi dùng `includes` trên mảng `m` phần tử cho từng sản phẩm trong `n` sản phẩm, mỗi lần kiểm tra có thể phải duyệt hết mảng `m`, nên độ phức tạp thời gian trong trường hợp xấu nhất là O(n * m) và sẽ chậm rõ rệt khi cả hai danh sách đều lớn. Để tối ưu, em chuyển danh sách ID yêu thích sang một cấu trúc `Set` đúng một lần trước khi render hoặc lặp danh sách sản phẩm, sau đó dùng `set.has(product.id)` để tra cứu trong thời gian trung bình O(1). Nhờ vậy tổng chi phí giảm xuống còn O(n + m) với mức bộ nhớ phụ thêm là O(m) để lưu Set.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 3,
+      "consensus": 3
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "độ phức tạp thời gian trong trường hợp xấu nhất là O(n * m)",
+          "chuyển danh sách ID yêu thích sang một cấu trúc `Set` đúng một lần",
+          "tổng chi phí giảm xuống còn O(n + m) với mức bộ nhớ phụ thêm là O(m)"
+        ],
+        "rationale": "Câu trả lời nêu đúng chi phí xấu nhất O(n*m), đề xuất tạo Set một lần và dùng has, đồng thời phân tích tổng thời gian O(n+m) và bộ nhớ O(m), nên đáp ứng toàn bộ core. Không đề cập đo dữ liệu thực hoặc chi phí dựng lại Set khi nguồn thay đổi, nên thiếu bonus cần có để đạt mức 4."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "độ phức tạp thời gian trong trường hợp xấu nhất là O(n * m)",
+          "chuyển danh sách ID yêu thích sang một cấu trúc `Set` đúng một lần",
+          "tổng chi phí giảm xuống còn O(n + m) với mức bộ nhớ phụ thêm là O(m)"
+        ],
+        "rationale": "Ứng viên chứng minh đầy đủ hai core signal: nhận diện chi phí xấu nhất O(n*m) của việc gọi includes và đề xuất tạo Set một lần để tra cứu với tổng chi phí kỳ vọng O(n+m), bộ nhớ O(m). Không kích hoạt common mistake vì không tạo lại Set cho từng sản phẩm. Chưa đề cập việc đo dữ liệu thực hoặc tính chi phí dựng lại Set khi nguồn thay đổi, nên thiếu bonus S3; do đó đạt mức 3."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [
+      "S3"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-043",
+    "question_id": "FE-PF-MIDDLE-B03-01-EN",
+    "role": "frontend",
+    "level": "middle",
+    "competency_id": "frontend.programming_fundamentals",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "I would extract all the core pricing calculations into standalone pure functions inside a shared utility module, taking explicit price items and discount inputs as arguments and returning a fresh calculated result without touching component state, DOM APIs, or network calls. That immediately makes the math reusable across all three screens and very straightforward to unit test.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2",
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "standalone pure functions",
+          "taking explicit price items and discount inputs as arguments",
+          "returning a fresh calculated result without touching component state, DOM APIs, or network calls",
+          "straightforward to unit test"
+        ],
+        "rationale": "The answer clearly supports S1: it proposes pure, reusable pricing functions with explicit inputs and fresh outputs, independent of component and network concerns. It does not explain keeping side effects in orchestration or composing steps and accommodating different policies (S2), nor does it specify tests for immutability, edge cases, or equivalence with existing rules (S3). Since not all core signals are covered, the score is 3 at most; no common mistake is asserted."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2",
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "extract all the core pricing calculations into standalone pure functions",
+          "taking explicit price items and discount inputs as arguments",
+          "without touching component state, DOM APIs, or network calls"
+        ],
+        "rationale": "The answer clearly supports S1 by extracting pure, reusable pricing functions with explicit inputs and no component, DOM, or network dependencies. It does not explain keeping side effects in orchestration, composing calculation steps, or supplying differing policies via parameters or a strategy (S2). It also does not specify tests for immutability, edge cases, or equivalence with existing rules (S3). With 1 of 2 core signals supported, the score is 2. No common mistake is asserted."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2",
+      "S3"
+    ],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_2 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-044",
+    "question_id": "FE-SEC-JUNIOR-B01-01-EN",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.security",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "For user-authored rich text, I never trust regular expressions to strip dangerous markup; instead, I pass the content through a well-maintained sanitizer library like DOMPurify configured with a strict allowlist of safe tags and attributes before inserting it into the DOM, and I also restrict allowed URL schemes to `http` and `https` without doing any manual string replacements after sanitization.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I pass the content through a well-maintained sanitizer library like DOMPurify configured with a strict allowlist of safe tags and attributes before inserting it into the DOM",
+          "I also restrict allowed URL schemes to `http` and `https` without doing any manual string replacements after sanitization."
+        ],
+        "rationale": "The answer clearly covers sanitizing rich text with a maintained library and strict allowlist before insertion, restricting URL schemes, and avoiding unsafe post-sanitization changes (S1). It does not address safe rel attributes for links opening in new tabs (S2). With 1 of 2 core signals supported, the score is 2. No listed common mistake is asserted."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I never trust regular expressions to strip dangerous markup",
+          "pass the content through a well-maintained sanitizer library like DOMPurify configured with a strict allowlist of safe tags and attributes before inserting it into the DOM",
+          "I also restrict allowed URL schemes to `http` and `https` without doing any manual string replacements after sanitization"
+        ],
+        "rationale": "The answer fully addresses rich-text protection with a maintained sanitizer, strict allowlisting, URL-scheme control, and no unsafe post-sanitization rewriting (S1). It does not address external links opening new tabs, including rel=\"noopener\" or the privacy implications of noreferrer (S2). With 1 of 2 core signals supported, the score is 2."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-045",
+    "question_id": "FE-SEC-SENIOR-B01-01-VI",
+    "role": "frontend",
+    "level": "senior",
+    "competency_id": "frontend.security",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Khi chọn giữa SPA trực tiếp và BFF cho SaaS dùng OIDC, điểm khác biệt lớn nhất nằm ở vị trí giữ token và bề mặt tấn công. Nếu cho SPA chạy trực tiếp như một public client theo flow Authorization Code + PKCE thì không được nhúng client secret vào bundle trình duyệt, và access/refresh token trên trình duyệt sẽ nhạy cảm hơn nếu xảy ra XSS. Còn với mô hình BFF, token được giữ hoàn toàn ở phía server, trình duyệt chỉ giữ session cookie `HttpOnly`, nhưng cần triển khai cơ chế chống CSRF chặt chẽ cho cookie đó. Dù chọn kiến trúc nào thì mọi quyết định phân quyền cuối cùng vẫn phải được kiểm tra ở server API chứ PKCE không thay thế phân quyền, đồng thời bắt buộc kiểm chứng tham số `state`, `nonce` và danh sách `redirect_uri` hợp lệ trong luồng OIDC.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 3,
+      "consensus": 4
+    },
+    "score_diff": 1,
+    "adjudication_status": "adjudicated",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "SPA chạy trực tiếp như một public client theo flow Authorization Code + PKCE",
+          "không được nhúng client secret vào bundle trình duyệt",
+          "token được giữ hoàn toàn ở phía server",
+          "cần triển khai cơ chế chống CSRF chặt chẽ",
+          "mọi quyết định phân quyền cuối cùng vẫn phải được kiểm tra ở server API",
+          "kiểm chứng tham số `state`, `nonce` và danh sách `redirect_uri` hợp lệ"
+        ],
+        "rationale": "Đáp ứng đầy đủ cả hai core signals: so sánh đúng vị trí giữ token và vai trò PKCE, đồng thời nêu bảo vệ CSRF cho BFF, phân quyền bắt buộc ở server và kiểm tra state, nonce, redirect_uri. Không mắc common mistake. Có giải thích áp dụng theo luồng đăng nhập, nhưng chưa phân tích rõ các trường hợp biên, đường tấn công còn lại và cách kiểm chứng hiệu quả để đạt mức 5."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "SPA chạy trực tiếp như một public client theo flow Authorization Code + PKCE",
+          "không được nhúng client secret vào bundle trình duyệt",
+          "với mô hình BFF, token được giữ hoàn toàn ở phía server",
+          "cần triển khai cơ chế chống CSRF chặt chẽ",
+          "mọi quyết định phân quyền cuối cùng vẫn phải được kiểm tra ở server API",
+          "kiểm chứng tham số `state`, `nonce` và danh sách `redirect_uri` hợp lệ"
+        ],
+        "rationale": "Ứng viên bao phủ đầy đủ hai core signal: so sánh đúng mức độ lộ token và vận hành giữa SPA dùng Authorization Code + PKCE với BFF giữ token phía server; đồng thời nêu bảo vệ cookie/CSRF, server enforce phân quyền, và kiểm tra state, nonce, redirect_uri. Không kích hoạt common mistake vì ứng viên nói rõ PKCE không thay thế phân quyền. Tuy nhiên câu trả lời chưa đưa ra ví dụ áp dụng cụ thể theo một luồng hoặc tình huống thực tế kèm lập luận đầy đủ để đạt mức 4, cũng chưa phân tích sâu edge case và cách kiểm chứng hiệu quả để đạt mức 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Adjudicated via random selection between graders (grader_1 selected; |diff| = 1).",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-046",
+    "question_id": "FE-SM-JUNIOR-B01-01-EN",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.state_management",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "To manage validation cleanly without frustrating users, I track `dirty` by comparing the current field values against the original baseline values loaded from the server, while `touched` tracks whether the user has interacted with and blurred a given input. That way, inline validation messages only surface after a field is touched or when the user attempts to submit, rather than flashing errors before they finish typing.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I track `dirty` by comparing the current field values against the original baseline values loaded from the server",
+          "`touched` tracks whether the user has interacted with and blurred a given input",
+          "inline validation messages only surface after a field is touched or when the user attempts to submit"
+        ],
+        "rationale": "The answer clearly distinguishes dirty from touched and explains when validation messages should appear, supporting S1. It does not address preserving input after failure, mapping server errors, preventing duplicate submits, or updating the baseline only after success, so S2 is missing. No listed common mistake is asserted. With 1 of 2 core signals supported, the score is 2."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "I track `dirty` by comparing the current field values against the original baseline values loaded from the server",
+          "`touched` tracks whether the user has interacted with and blurred a given input",
+          "inline validation messages only surface after a field is touched or when the user attempts to submit"
+        ],
+        "rationale": "The answer clearly distinguishes dirty from touched and explains an appropriate validation-display policy, supporting S1. It does not address preserving input after save failure, mapping server field/form errors, preventing duplicate submissions, or updating the baseline only after a successful save, so S2 is missing. With 1 of 2 core signals supported and no common mistake explicitly asserted, the score is 2."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-047",
+    "question_id": "FE-TD-INTERN-B02-01-EN",
+    "role": "frontend",
+    "level": "intern",
+    "competency_id": "frontend.tooling_delivery",
+    "question_type": "situational",
+    "language": "en",
+    "split": "test",
+    "answer_text": "First, I read the full TypeScript error message carefully to note the exact file path, line number, and mismatched types, then reproduce it locally by running the project's typecheck or build command. For example, if a component expects a required `onSelect` prop that was omitted in a caller, I trace the interface contract and pass the missing handler properly rather than silencing the compiler with `any` or `@ts-ignore`. After fixing the root cause, I inspect `git diff` to verify no unintended files changed, re-run the build and typecheck commands until they pass cleanly, commit the fix with a clear message on my branch, and update the PR description with the passing check results.",
+    "scores": {
+      "grader_1": 4,
+      "grader_2": 4,
+      "consensus": 4
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "note the exact file path, line number, and mismatched types",
+          "reproduce it locally by running the project's typecheck or build command",
+          "rather than silencing the compiler with `any` or `@ts-ignore`",
+          "inspect `git diff` to verify no unintended files changed",
+          "re-run the build and typecheck commands until they pass cleanly",
+          "commit the fix with a clear message on my branch",
+          "update the PR description with the passing check results"
+        ],
+        "rationale": "Both core signals are fully supported. The answer gives a concrete missing-handler example and explains fixing the root cause instead of disabling type checks, satisfying the applied-example requirement for score 4. No common mistake is asserted."
+      },
+      "grader_2": {
+        "score": 4,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "note the exact file path, line number, and mismatched types",
+          "reproduce it locally by running the project's typecheck or build command",
+          "trace the interface contract and pass the missing handler properly rather than silencing the compiler with `any` or `@ts-ignore`",
+          "inspect `git diff` to verify no unintended files changed",
+          "re-run the build and typecheck commands until they pass cleanly",
+          "commit the fix with a clear message on my branch, and update the PR description with the passing check results"
+        ],
+        "rationale": "The answer fully covers both core signals. It explains reading diagnostics, reproducing the issue with project checks, and fixing the root cause without disabling TypeScript validation. It also covers reviewing the diff, rerunning checks, committing on the branch, and updating the PR with results. The concrete missing-prop example and reasoning support a score of 4. It does not compare alternative workflows or analyze edge cases and failure modes deeply enough for a 5."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-048",
+    "question_id": "FE-TD-JUNIOR-B02-01-VI",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.tooling_delivery",
+    "question_type": "technical",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Để tránh một lỗi render nhỏ làm trắng toàn bộ ứng dụng, em không chỉ bọc một Error Boundary ở ngoài cùng mà đặt các boundary theo từng vùng chức năng hoặc từng route độc lập để lỗi ở widget nào chỉ khoanh vùng ở đó. Bên trong fallback UI, em hiển thị thông báo dễ hiểu kèm nút thử lại hoặc điều hướng về trang an toàn, đồng thời gửi log lỗi lên hệ thống theo dõi sau khi đã loại bỏ dữ liệu nhạy cảm của người dùng. Ngoài ra em cũng nhớ rằng Error Boundary không tự bắt được lỗi phát sinh trong event handler, `setTimeout` hay callback bất đồng bộ thông thường, nên ở những chỗ đó em vẫn phải dùng `try/catch` hoặc bắt rejected promise trực tiếp tại chỗ gọi.",
+    "scores": {
+      "grader_1": 3,
+      "grader_2": 3,
+      "consensus": 3
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "đặt các boundary theo từng vùng chức năng hoặc từng route độc lập",
+          "nút thử lại hoặc điều hướng về trang an toàn",
+          "gửi log lỗi lên hệ thống theo dõi sau khi đã loại bỏ dữ liệu nhạy cảm",
+          "Error Boundary không tự bắt được lỗi phát sinh trong event handler, `setTimeout` hay callback bất đồng bộ thông thường",
+          "dùng `try/catch` hoặc bắt rejected promise trực tiếp tại chỗ gọi"
+        ],
+        "rationale": "Câu trả lời chứng minh đủ hai signal cốt lõi: cô lập lỗi theo vùng, cung cấp fallback và cách phục hồi an toàn kèm log đã loại bỏ dữ liệu nhạy cảm; đồng thời nêu đúng giới hạn với event handler và callback bất đồng bộ thông thường cùng cách xử lý tại nguồn. Không có lỗi phổ biến nào được khẳng định. Vì signal bonus về lỗi trong transition được React hỗ trợ bắt qua boundary chưa được đề cập, mức cao nhất là 3."
+      },
+      "grader_2": {
+        "score": 3,
+        "signals_found": [
+          "S1",
+          "S2"
+        ],
+        "signals_missing": [
+          "S3"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "đặt các boundary theo từng vùng chức năng hoặc từng route độc lập để lỗi ở widget nào chỉ khoanh vùng ở đó",
+          "hiển thị thông báo dễ hiểu kèm nút thử lại hoặc điều hướng về trang an toàn",
+          "gửi log lỗi lên hệ thống theo dõi sau khi đã loại bỏ dữ liệu nhạy cảm của người dùng",
+          "Error Boundary không tự bắt được lỗi phát sinh trong event handler, `setTimeout` hay callback bất đồng bộ thông thường",
+          "dùng `try/catch` hoặc bắt rejected promise trực tiếp tại chỗ gọi"
+        ],
+        "rationale": "Ứng viên bao phủ đầy đủ hai core signal: đặt boundary theo vùng/route để cô lập lỗi, cung cấp fallback và đường phục hồi, đồng thời log an toàn; và nêu đúng giới hạn với event handler, setTimeout và callback bất đồng bộ, kèm cách xử lý tại nguồn. Tuy nhiên, câu trả lời chưa phân biệt lỗi async thông thường với lỗi trong transition được React hỗ trợ bắt qua boundary, nên thiếu bonus S3. Không có common mistake nào được khẳng định."
+      }
+    },
+    "signals_found": [
+      "S1",
+      "S2"
+    ],
+    "signals_missing": [
+      "S3"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-049",
+    "question_id": "FE-UI-INTERN-B03-01-VI",
+    "role": "frontend",
+    "level": "intern",
+    "competency_id": "frontend.ui_fundamentals",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Trước khi gửi PR, em mở trình duyệt ở chế độ Responsive trong DevTools để kiểm tra trang danh sách qua nhiều kích thước màn hình từ điện thoại nhỏ đến desktop, đặc biệt chú ý quanh các mốc breakpoint xem có bị thanh cuộn ngang, chữ bị đè lên nhau hay nút bấm quá sát khó chạm trên mobile không.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "qua nhiều kích thước màn hình từ điện thoại nhỏ đến desktop",
+          "đặc biệt chú ý quanh các mốc breakpoint",
+          "thanh cuộn ngang, chữ bị đè lên nhau hay nút bấm quá sát khó chạm trên mobile"
+        ],
+        "rationale": "Đáp án mô tả kiểm tra nhiều viewport, các breakpoint và những vấn đề như tràn ngang, chữ đè lên nhau, hoặc nút khó chạm, nên hỗ trợ S1. Không đề cập kiểm thử dữ liệu dài/rỗng, đối chiếu với thiết kế, hay ghi lại lỗi kèm kích thước tái hiện, nên thiếu S2. Có 1/2 core signal được hỗ trợ, tương ứng mức 2; không có common mistake được kích hoạt."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "kiểm tra trang danh sách qua nhiều kích thước màn hình từ điện thoại nhỏ đến desktop",
+          "đặc biệt chú ý quanh các mốc breakpoint xem có bị thanh cuộn ngang, chữ bị đè lên nhau hay nút bấm quá sát khó chạm trên mobile không"
+        ],
+        "rationale": "Ứng viên chứng minh được việc kiểm tra nhiều viewport, các breakpoint, tràn ngang, chữ bị đè và khả năng tương tác trên mobile, nên đạt S1. Tuy nhiên chưa nêu rõ việc chủ động thử tên sản phẩm/dữ liệu rất dài, dữ liệu rỗng, đối chiếu với thiết kế hoặc ghi lại lỗi kèm kích thước tái hiện, nên chưa đạt S2. Tỷ lệ core là 1/2, tương ứng mức 2. Không kích hoạt common mistake vì ứng viên không chỉ kiểm tra desktop."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  },
+  {
+    "answer_id": "GA-050",
+    "question_id": "FE-UI-JUNIOR-B03-01-VI",
+    "role": "frontend",
+    "level": "junior",
+    "competency_id": "frontend.ui_fundamentals",
+    "question_type": "situational",
+    "language": "vi",
+    "split": "test",
+    "answer_text": "Em sẽ tách phần hiển thị của màn hình tìm kiếm thành 5 trạng thái tách biệt rõ ràng: khi mới mở chưa nhập gì (idle) thì hiện gợi ý tìm kiếm; khi đang gọi API (loading) thì hiện khung skeleton hoặc spinner; khi trả về rỗng (empty) thì báo không tìm thấy sản phẩm kèm gợi ý đổi từ khóa; khi có dữ liệu thì render danh sách; và khi API lỗi (error) thì hiện thông báo sự cố kèm nút thử lại để không bao giờ bị nhầm lỗi mạng với kết quả rỗng.",
+    "scores": {
+      "grader_1": 2,
+      "grader_2": 2,
+      "consensus": 2
+    },
+    "score_diff": 0,
+    "adjudication_status": "agreed",
+    "grader_details": {
+      "grader_1": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "khi mới mở chưa nhập gì (idle) thì hiện gợi ý tìm kiếm; khi đang gọi API (loading) thì hiện khung skeleton hoặc spinner; khi trả về rỗng (empty) thì báo không tìm thấy sản phẩm kèm gợi ý đổi từ khóa; khi có dữ liệu thì render danh sách; và khi API lỗi (error) thì hiện thông báo sự cố kèm nút thử lại",
+          "để không bao giờ bị nhầm lỗi mạng với kết quả rỗng"
+        ],
+        "rationale": "Câu trả lời phân biệt đầy đủ trạng thái idle, loading, empty, có dữ liệu và error, kèm thông điệp hoặc hành động phù hợp, nên hỗ trợ S1. Không có bằng chứng về quy ước hover/focus/disabled hoặc ngăn gửi trùng và phản hồi rõ ràng cho các thao tác này, nên thiếu S2. Có 1/2 core signal được hỗ trợ, dưới ngưỡng 2/3; không có common mistake nào được khẳng định."
+      },
+      "grader_2": {
+        "score": 2,
+        "signals_found": [
+          "S1"
+        ],
+        "signals_missing": [
+          "S2"
+        ],
+        "common_mistakes_triggered": [],
+        "evidence_quotes": [
+          "5 trạng thái tách biệt rõ ràng",
+          "khi mới mở chưa nhập gì (idle) thì hiện gợi ý tìm kiếm",
+          "khi đang gọi API (loading) thì hiện khung skeleton hoặc spinner",
+          "khi trả về rỗng (empty) thì báo không tìm thấy sản phẩm kèm gợi ý đổi từ khóa",
+          "khi có dữ liệu thì render danh sách",
+          "khi API lỗi (error) thì hiện thông báo sự cố kèm nút thử lại",
+          "không bao giờ bị nhầm lỗi mạng với kết quả rỗng"
+        ],
+        "rationale": "Ứng viên chứng minh S1 bằng cách tách idle, loading, empty, data và error, đồng thời nêu thông điệp hoặc hành động phù hợp cho từng trạng thái. Tuy nhiên chưa đề cập đầy đủ quy ước hover/focus/disabled, ngăn gửi trùng hoặc phản hồi thao tác tương ứng khi tải/lỗi theo S2. Có 1/2 core signal được hỗ trợ nên đạt mức 2. Không kích hoạt common mistake vì ứng viên nêu rõ không nhầm lỗi mạng với kết quả rỗng."
+      }
+    },
+    "signals_found": [
+      "S1"
+    ],
+    "signals_missing": [
+      "S2"
+    ],
+    "adjudication_note": "Exact agreement between grader_1 and grader_2.",
+    "rubric_version": "v1.0"
+  }
+]
